@@ -92,3 +92,14 @@ Unity 6 (URP) + Needle Engine 5.1 (EDU 라이선스) · DB 없음 (localStorage 
 - [x] 쿠오 Idle/Talk/Wave: Mixamo 클립으로 해결 (Animation/Mixamo)
 - [ ] 모바일 용량: 5층 16.4MB, 로비 10.5MB (비압축, 재미 동작 추가 후). Production 빌드 시 텍스처·메시 압축 적용 확인.
 - [ ] 실제 현장 QR 위치 확정 및 인쇄.
+
+## 6. 저장소 · 배포 (GitHub)
+
+- 코드 백업(비공개): https://github.com/UkalipSloth/hanshin-18gwan-webxr  (`D:/UNITY-HANSHIN-PD` 전체, Library·node_modules·dist·QR 제외)
+- 배포(공개, GitHub Pages): https://github.com/UkalipSloth/hanshin-18gwan-xr → **https://ukalipsloth.github.io/hanshin-18gwan-xr/**
+- QR(배포 주소): `node tools/make-qr.mjs https://ukalipsloth.github.io/hanshin-18gwan-xr/` → `QR/ukalipsloth.github.io/`
+- 다시 배포하는 법:
+  1. Unity에서 Export(Alt+B) 후 `My project/Needle/HanshinWebXR` 에서 `npm run build:production`
+  2. `git clone https://github.com/UkalipSloth/hanshin-18gwan-xr.git` 한 폴더에 `dist` 안의 내용을 덮어쓰기 (`.nojekyll` 파일은 지우지 말 것)
+  3. `git add -A`, `git commit -m "업데이트"`, `git push` → 1~2분 뒤 반영
+- 코드 백업: 프로젝트 폴더에서 `git add -A`, `git commit -m "메모"`, `git push`
