@@ -255,6 +255,15 @@ public static class HanshinSceneBuilder
             anim.applyRootMotion = false;
         }
 
+        // 충돌: 바닥 기준 캡슐 콜라이더 (Inspector에서 Radius 조절 가능). 실제 물리 대신 MascotActor가 읽어서 피해 다님
+        var b = new Bounds(holder.transform.position, Vector3.zero);
+        foreach (var rr in inst.GetComponentsInChildren<Renderer>()) b.Encapsulate(rr.bounds);
+        var cap = holder.AddComponent<CapsuleCollider>();
+        cap.isTrigger = true;
+        cap.radius = Mathf.Max(0.06f, 0.42f * Mathf.Min(b.size.x, b.size.z));  // 몸통 기준 (큰 머리는 살짝 겹쳐도 OK)
+        cap.height = Mathf.Max(cap.radius * 2, b.size.y);
+        cap.center = new Vector3(0, b.size.y / 2f, 0);
+
         var actor = holder.AddComponent<MascotActor>();
         actor.@mascotName = displayName; actor.@color = color;
         actor.@hiddenOnStart = true; actor.@faceCamera = true; actor.@visual = inst.transform;
@@ -314,11 +323,30 @@ public static class HanshinSceneBuilder
         inst.transform.localPosition = Mirror(pos);
         inst.transform.localScale = Vector3.one * scale;
         if (relicId != null) AddRelic(inst, relicId, glow);
+        else AddBlocker(inst);
         return inst;
+    }
+
+    /// 소품 충돌: 렌더러 크기에 맞춘 박스 콜라이더 (isTrigger — 물리 반응 없이 마스코트 길막용)
+    static void AddBlocker(GameObject go, Vector3? sizeOverride = null)
+    {
+        if (go.GetComponent<Collider>() != null) return;
+        var box = go.AddComponent<BoxCollider>();
+        box.isTrigger = true;
+        if (sizeOverride.HasValue) { box.size = sizeOverride.Value; box.center = Vector3.zero; return; }
+        var rs = go.GetComponentsInChildren<Renderer>();
+        if (rs.Length == 0) return;
+        var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+        var inv = go.transform.worldToLocalMatrix;
+        var c = inv.MultiplyPoint3x4(b.center);
+        var s = go.transform.lossyScale;
+        box.center = c;
+        box.size = new Vector3(b.size.x / Mathf.Max(1e-4f, Mathf.Abs(s.x)), b.size.y / Mathf.Max(1e-4f, Mathf.Abs(s.y)), b.size.z / Mathf.Max(1e-4f, Mathf.Abs(s.z)));
     }
 
     static void AddRelic(GameObject go, string id, string glow)
     {
+        AddBlocker(go);
         var r = go.AddComponent<RelicTap>();
         r.@relicId = id; r.@glowColor = glow ?? "#ffd34d";
         var f = go.AddComponent<FloatSpin>(); f.@spinSpeed = 0; f.@bobHeight = 0.02f;
@@ -333,6 +361,7 @@ public static class HanshinSceneBuilder
         var tp = go.AddComponent<TextPanel>();
         tp.@text = text; tp.@subText = sub; // 줄바꿈(\n) 그대로 저장 → TextPanel이 줄 단위로 그림
         tp.@background = bg; tp.@foreground = fg; tp.@accent = accent; tp.@width = w; tp.@height = h;
+        AddBlocker(go, new Vector3(w, h, 0.12f)); // 간판 아래로 마스코트가 지나가지 않게
         return go;
     }
 
@@ -340,6 +369,7 @@ public static class HanshinSceneBuilder
     {
         var go = Primitive(parent, PrimitiveType.Cylinder, "Pedestal", pos + Vector3.up * (height / 2f), new Vector3(diameter, height / 2f, diameter), color, null, 0);
         if (diameter > 1f) go.AddComponent<Needle.Typescript.GeneratedComponents.Stage>().@arOpacity = 0.35f; // 큰 무대: 매끈하게 + AR에서 반투명
+        else AddBlocker(go, Vector3.one); // 작은 받침대는 길막 (실린더 로컬 크기 1)
         return go;
     }
 

@@ -1,4 +1,4 @@
-import { Animator, Behaviour, PointerEventData, registerType, serializable } from "@needle-tools/engine";
+import { Animator, Behaviour, BoxCollider, CapsuleCollider, Collider, PointerEventData, registerType, serializable, SphereCollider } from "@needle-tools/engine";
 import { Object3D, Vector3 } from "three";
 import { Effects } from "./Effects.js";
 
@@ -11,6 +11,8 @@ import { Effects } from "./Effects.js";
  * - 쉬지 않고 움직이기: 가만히 있을 때 몇 초마다 재미 동작(funStates: 박수/점프/두리번 등, Mixamo)을 무작위로 재생
  * - 돌아다니기(wander): 이동 춤(moveStates, Mixamo 이동 모션)을 추면서 무대 위 임의 지점으로 걸어감.
  *   말할 때는 멈춰서 사용자 쪽을 봄. 1단계(설명 담당 한고미)는 wander = false
+ * - 충돌: Unity에서 붙인 콜라이더(마스코트=CapsuleCollider, 소품=BoxCollider, isTrigger)를 읽어
+ *   다른 마스코트·소품 자리로는 걸어가지 않고, 가는 길이 막히면 멈춤. 겹쳐 있으면 서로 살짝 밀어냄
  * - 빅 이벤트(유품 터치·문제 출제·정답 등): react()/hold() 로 걷기를 멈추고 다른 동작으로 부드럽게 전환(크로스페이드)
  *   Event_Point = 가리키며 설명, Event_Think = 고민 중
  */
@@ -67,6 +69,79 @@ export class MascotActor extends Behaviour {
     private moveTarget: Vector3 | null = null;
     private yaw = 0;
     private holding = false;  // hold(true) 동안 돌아다니기·재미 동작 정지
+    private tmpW = new Vector3();
+
+    /** 바닥 기준 충돌 원 (월드 x,z + 반지름). 씬의 콜라이더에서 1초마다 갱신 */
+    private static obstacles: { x: number; z: number; r: number; owner: MascotActor | null; col: Collider }[] = [];
+    private static obstaclesAt = -1;
+
+    /** 이 마스코트의 바닥 충돌 반지름(월드) */
+    get footRadius(): number {
+        const cap = this.gameObject.getComponent(CapsuleCollider);
+        const s = this.gameObject.getWorldScale(this.tmpW);
+        return cap ? cap.radius * Math.max(s.x, s.z) : 0.12;
+    }
+
+    private collectObstacles() {
+        const now = this.now;
+        if (MascotActor.obstaclesAt >= 0 && now - MascotActor.obstaclesAt < 1) return MascotActor.obstacles;
+        const list: typeof MascotActor.obstacles = [];
+        const v = new Vector3(), ws = new Vector3();
+        this.context.scene.traverse(o => {
+            for (const c of ((o as any).userData?.components ?? []) as any[]) {
+                if (!(c instanceof Collider) || !o.visible) continue;
+                o.getWorldScale(ws);
+                let r = 0;
+                if (c instanceof BoxCollider) { v.copy(c.center ?? v.set(0, 0, 0)); r = 0.5 * Math.max(c.size.x * ws.x, c.size.z * ws.z); }
+                else if (c instanceof SphereCollider) { v.copy(c.center ?? v.set(0, 0, 0)); r = c.radius * Math.max(ws.x, ws.z); }
+                else if (c instanceof CapsuleCollider) { v.copy(c.center ?? v.set(0, 0, 0)); r = c.radius * Math.max(ws.x, ws.z); }
+                else continue;
+                const w = o.localToWorld(v.clone());
+                const owner = o.userData?.components?.find((x: any) => x instanceof MascotActor) ?? null;
+                list.push({ x: w.x, z: w.z, r, owner, col: c });
+            }
+        });
+        MascotActor.obstacles = list; MascotActor.obstaclesAt = now;
+        return list;
+    }
+
+    /** 월드 좌표 (x,z) 가 다른 마스코트·소품과 겹치면 true */
+    private blockedAt(x: number, z: number, margin = 0.03): boolean {
+        const me = this.footRadius;
+        for (const ob of this.collectObstacles()) {
+            if (ob.owner === this) continue;
+            let ox = ob.x, oz = ob.z;
+            if (ob.owner) {                       // 움직이는 마스코트는 현재 위치 기준
+                if (!ob.owner.isVisible) continue;
+                const p = ob.owner.gameObject.getWorldPosition(this.tmpW); ox = p.x; oz = p.z;
+            }
+            if (Math.hypot(x - ox, z - oz) < me + ob.r + margin) return true;
+        }
+        return false;
+    }
+
+    private localToWorldXZ(p: Vector3) {
+        const parent = this.gameObject.parent;
+        return parent ? parent.localToWorld(p.clone()) : p.clone();
+    }
+
+    /** 겹쳐 서 있으면 서로 살짝 밀어냄 (등장 직후·춤 이후) */
+    private separate(dt: number) {
+        if (!this.wander || this.isMoving || !this.isVisible) return;
+        const me = this.gameObject.getWorldPosition(new Vector3());
+        const push = new Vector3();
+        for (const ob of this.collectObstacles()) {
+            if (ob.owner === this || (ob.owner && !ob.owner.isVisible)) continue;
+            const p = ob.owner ? ob.owner.gameObject.getWorldPosition(this.tmpW) : this.tmpW.set(ob.x, 0, ob.z);
+            const dx = me.x - p.x, dz = me.z - p.z, d = Math.hypot(dx, dz), need = this.footRadius + ob.r;
+            if (d > 1e-4 && d < need) push.x += dx / d * (need - d), push.z += dz / d * (need - d);
+        }
+        if (push.lengthSq() < 1e-8) return;
+        const target = me.add(push.multiplyScalar(Math.min(1, dt * 3)));
+        const parent = this.gameObject.parent;
+        const local = parent ? parent.worldToLocal(target) : target;
+        this.gameObject.position.x = local.x; this.gameObject.position.z = local.z;
+    }
 
     awake() {
         if (!this.visual) this.visual = this.gameObject.children[0] ?? this.gameObject;
@@ -116,12 +191,15 @@ export class MascotActor extends Behaviour {
         // 후보 몇 개 중 지금 위치에서 가장 먼 곳 → 한 번에 2~3초는 걸어서 걷기 동작이 보이게
         const p = this.gameObject.position;
         let best: Vector3 | null = null, bestD = -1;
-        for (let i = 0; i < 6; i++) {
+        for (let i = 0; i < 10; i++) {
             const a = Math.random() * Math.PI * 2, d = this.wanderRadius * (0.5 + Math.random() * 0.5);
             const c = new Vector3(this.home.x + Math.cos(a) * d, this.home.y, this.home.z + Math.sin(a) * d);
+            const w = this.localToWorldXZ(c);
+            if (this.blockedAt(w.x, w.z, 0.05)) continue;   // 다른 마스코트·소품 자리는 제외
             const dd = Math.hypot(c.x - p.x, c.z - p.z);
             if (dd > bestD) { bestD = dd; best = c; }
         }
+        if (!best || bestD < 0.06) { this.nextFunAt = now + 1.5; return; } // 갈 곳이 없으면 이번엔 쉼
         this.moveTarget = best;
         const st = this.moveStates[Math.floor(Math.random() * this.moveStates.length)];
         this.play(st, 0.4);
@@ -194,8 +272,17 @@ export class MascotActor extends Behaviour {
             return false;
         }
         const step = Math.min(dist, this.moveSpeed * dt);
-        go.position.x += dx / dist * step;
-        go.position.z += dz / dist * step;
+        const nx = go.position.x + dx / dist * step, nz = go.position.z + dz / dist * step;
+        const w = this.localToWorldXZ(new Vector3(nx, go.position.y, nz));
+        if (this.blockedAt(w.x, w.z, 0.01)) {         // 가는 길이 막힘 → 부드럽게 멈추고 다음 행동
+            this.moveTarget = null;
+            this.busyUntil = this.now;
+            this.nextFunAt = this.now + 0.8 + Math.random();
+            this.play("Idle", 0.35);
+            return false;
+        }
+        go.position.x = nx;
+        go.position.z = nz;
         let target = Math.atan2(dx, dz), d = target - this.yaw;
         d = Math.atan2(Math.sin(d), Math.cos(d));
         this.yaw += d * Math.min(1, dt * 6);
@@ -258,6 +345,7 @@ export class MascotActor extends Behaviour {
         v.rotation.z = tilt;
 
         const moving = this.updateMove(dt);
+        if (!moving) this.separate(dt);
         if (!moving && this.faceCamera && this.context.mainCamera) {
             const cam = this.context.mainCamera.worldPosition;
             const me = this.gameObject.worldPosition;

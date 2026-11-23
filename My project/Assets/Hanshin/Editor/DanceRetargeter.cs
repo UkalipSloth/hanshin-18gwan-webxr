@@ -145,8 +145,15 @@ public static class DanceRetargeter
                     if (key == "root" || key == "pelvis")
                     {
                         var delta = (s.position - srcRestPos[key]) * heightRatio;
-                        // 이동 춤(Move_*)은 앞으로 나아가는 이동을 빼고 제자리 동작만 남김 → 실제 이동은 MascotActor가 처리
-                        if (state.StartsWith("Move_")) { delta.x = 0; delta.z = 0; }
+                        // 몸 전체가 옆으로 미끄러지면 옆 마스코트·소품을 파고듦 →
+                        //  - 춤: 엉덩이 흔들림 정도(6cm)만 남김
+                        //  - 이동·재미·이벤트 동작(백플립·옆돌기 등): 제자리 동작만 (실제 이동은 MascotActor)
+                        if (state.StartsWith("Dance_"))
+                        {
+                            var h = new Vector2(delta.x, delta.z);
+                            if (h.magnitude > 0.06f) { h = h.normalized * 0.06f; delta.x = h.x; delta.z = h.y; }
+                        }
+                        else if (key == "root" || state.StartsWith("Move_") || state.StartsWith("Fun_") || state.StartsWith("Event_")) { delta.x = 0; delta.z = 0; }
                         bone.position = tgtRestPos[key] + delta;
                     }
                 }
