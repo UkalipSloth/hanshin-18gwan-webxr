@@ -1,0 +1,37 @@
+# ---- Unity (My project) ----
+My project/[Ll]ibrary/
+My project/[Tt]emp/
+My project/[Oo]bj/
+My project/[Bb]uild/
+My project/[Bb]uilds/
+My project/[Ll]ogs/
+My project/[Uu]ser[Ss]ettings/
+My project/[Mm]emoryCaptures/
+My project/[Rr]ecordings/
+My project/*.csproj
+My project/*.sln
+My project/*.suo
+My project/*.user
+My project/*.pidb
+My project/*.booproj
+My project/.vs/
+My project/.vscode/
+*.unitypackage
+*.apk
+crashlytics-buildsettings.json
+
+# ---- Needle web project ----
+**/node_modules/
+My project/Needle/HanshinWebXR/dist/
+My project/Needle/HanshinWebXR/.needle/
+*.log
+
+# ---- 로컬 테스트용 QR (PC IP 주소가 들어 있음) ----
+QR/
+
+# ---- 기타 ----
+.claude/
+*.blend1
+Thumbs.db
+desktop.ini
+.DS_Store

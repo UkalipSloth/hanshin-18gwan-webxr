@@ -1,0 +1,135 @@
+{
+  "meshes": [
+    {
+      "name": "Hangomi_Head",
+      "verts": 21724,
+      "triangles": 43444,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "signed_volume": 0.09701521404649642
+    },
+    {
+      "name": "Hangomi_Body",
+      "verts": 10136,
+      "triangles": 20268,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "signed_volume": 0.0405429384020221
+    },
+    {
+      "name": "Hangomi_Leg_L",
+      "verts": 5492,
+      "triangles": 10980,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "signed_volume": 0.006749097348261632
+    },
+    {
+      "name": "Hangomi_Leg_R",
+      "verts": 4310,
+      "triangles": 8616,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "signed_volume": 0.007690539441288923
+    },
+    {
+      "name": "Hangomi_Arm_R",
+      "verts": 3932,
+      "triangles": 7860,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "signed_volume": 0.0036213058240876636
+    },
+    {
+      "name": "Hangomi_Arm_L",
+      "verts": 3828,
+      "triangles": 7652,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "signed_volume": 0.0036409348416078288
+    },
+    {
+      "name": "Hangomi_Tail",
+      "verts": 2368,
+      "triangles": 4732,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "signed_volume": 0.000716937710895069
+    }
+  ],
+  "images": [
+    {
+      "name": "Hangomi_Arm_L_BaseColor",
+      "size": [
+        1024,
+        1024
+      ],
+      "loaded": true,
+      "packed": true,
+      "exists": false
+    },
+    {
+      "name": "Hangomi_Arm_R_BaseColor",
+      "size": [
+        1024,
+        1024
+      ],
+      "loaded": true,
+      "packed": true,
+      "exists": false
+    },
+    {
+      "name": "Hangomi_Body_BaseColor",
+      "size": [
+        2048,
+        2048
+      ],
+      "loaded": true,
+      "packed": true,
+      "exists": false
+    },
+    {
+      "name": "Hangomi_Head_BaseColor",
+      "size": [
+        2048,
+        2048
+      ],
+      "loaded": true,
+      "packed": true,
+      "exists": false
+    },
+    {
+      "name": "Hangomi_Leg_L_BaseColor",
+      "size": [
+        1024,
+        1024
+      ],
+      "loaded": true,
+      "packed": true,
+      "exists": false
+    },
+    {
+      "name": "Hangomi_Leg_R_BaseColor",
+      "size": [
+        1024,
+        1024
+      ],
+      "loaded": true,
+      "packed": true,
+      "exists": false
+    },
+    {
+      "name": "Hangomi_Tail_BaseColor",
+      "size": [
+        512,
+        512
+      ],
+      "loaded": true,
+      "packed": true,
+      "exists": false
+    }
+  ],
+  "armatures": 0,
+  "actions": 0,
+  "pass": true
+}

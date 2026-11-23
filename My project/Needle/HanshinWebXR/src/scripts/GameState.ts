@@ -1,0 +1,117 @@
+import scenario from "../data/scenario.json";
+
+/**
+ * DB 없는 진행 상태 저장소 (같은 기기·브라우저 = localStorage).
+ * 진입 지점: URL ?qr=1..5 (진짜 QR) / ?qr=2a,2b,3a,3b,5a,5b (가짜 QR = 서브 힌트)
+ * 순서 잠금 없음: 어느 QR이든 바로 열림 (QR을 숨겨서 순서를 유도)
+ */
+// 시나리오 JSON은 층마다 필드가 달라 느슨한 타입으로 다룸
+export type FloorData = { [k: string]: any; id: string; qr: string; floor: string; label: string; sceneIndex: number; type: string };
+export type FakeData = (typeof scenario.fakes)[number];
+export type Professor = (typeof scenario.professors)[number];
+
+export interface SaveData {
+    version: number;
+    visited: string[];   // 방문한 QR id (1F, 2F, ..., 2a ...)
+    clues: string[];     // 단서/카드 id (clue_1F ... card_complete)
+    badges: string[];    // 함정 배지 id
+    hints: string[];     // 공개한 서브 힌트 (fake id)
+    profCards: string[]; // 모은 교수님 포토카드 id
+    firstVisit: number;
+}
+
+const STORAGE_KEY = "hanshin_18gwan_xr_v2";
+const VERSION = 2;
+
+const blank = (): SaveData => ({ version: VERSION, visited: [], clues: [], badges: [], hints: [], profCards: [], firstVisit: Date.now() });
+
+export class GameState {
+
+    static readonly scenario = scenario;
+    private static _data: SaveData | null = null;
+
+    static get data(): SaveData {
+        if (!this._data) this._data = this.load();
+        return this._data;
+    }
+
+    private static load(): SaveData {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const p = JSON.parse(raw) as SaveData;
+                if (p.version === VERSION) return { ...blank(), ...p };
+            }
+        }
+        catch (e) { console.warn("[GameState] load failed", e); }
+        return blank();
+    }
+
+    static save() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data)); }
+        catch (e) { console.warn("[GameState] save failed (private mode?)", e); }
+    }
+
+    static reset() { this._data = blank(); this.save(); }
+
+    // ---------- floors / fakes ----------
+    static get floors(): FloorData[] { return scenario.floors as unknown as FloorData[]; }
+    static get fakes(): FakeData[] { return scenario.fakes; }
+    static get professors(): Professor[] { return scenario.professors; }
+
+    static floorById(id: string): FloorData | undefined { return this.floors.find(f => f.id === id); }
+    static fakeById(id: string): FakeData | undefined { return this.fakes.find(f => f.id === id); }
+
+    /** QR 값 → 진짜 층(floor) 또는 가짜 QR(fake) */
+    static resolveQr(qr: string): { floor?: FloorData; fake?: FakeData } {
+        const q = qr.trim().toLowerCase();
+        const floor = this.floors.find(f => f.qr === q || f.id.toLowerCase() === q);
+        if (floor) return { floor };
+        const fake = this.fakes.find(f => f.id === q);
+        return fake ? { fake } : {};
+    }
+
+    static markVisited(id: string) { this.pushUnique(this.data.visited, id); }
+
+    private static pushUnique(list: string[], id: string): boolean {
+        if (list.includes(id)) return false;
+        list.push(id); this.save(); return true;
+    }
+
+    // ---------- clues / cards / badges ----------
+    static hasClue(id: string) { return this.data.clues.includes(id); }
+    static addClue(id: string) { return this.pushUnique(this.data.clues, id); }
+    static get requiredClues(): string[] { return scenario.requiredClues; }
+
+    static floorCleared(floorId: string): boolean {
+        const f = this.floorById(floorId);
+        return !!f?.clue && this.hasClue(f.clue.id);
+    }
+
+    static addBadge(id: string) { return this.pushUnique(this.data.badges, id); }
+    static addHint(id: string) { return this.pushUnique(this.data.hints, id); }
+    static addProfCard(id: string) { return this.pushUnique(this.data.profCards, id); }
+
+    // ---------- URL ----------
+    static readQrParam(): string | null {
+        const v = new URLSearchParams(window.location.search).get("qr");
+        return v ? v : null;
+    }
+
+    static writeQrParam(qr: string) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("qr", qr);
+        window.history.replaceState(null, "", url.toString());
+    }
+
+    /** 디버그용: ?reset=1 이면 진행 초기화 */
+    static handleResetParam() {
+        const p = new URLSearchParams(window.location.search);
+        if (p.get("reset") === "1") {
+            this.reset();
+            const url = new URL(window.location.href);
+            url.searchParams.delete("reset");
+            window.history.replaceState(null, "", url.toString());
+        }
+    }
+}

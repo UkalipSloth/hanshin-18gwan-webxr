@@ -1,0 +1,14 @@
+{
+  "bones": 25,
+  "vertices": 16336,
+  "unweighted_vertices": 0,
+  "weight_sum_range": [
+    0.999999956227839,
+    1.000000044121407
+  ],
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "animation_actions": 0,
+  "armature_modifier_bound": true,
+  "jaw_weighted_vertices": 730
+}

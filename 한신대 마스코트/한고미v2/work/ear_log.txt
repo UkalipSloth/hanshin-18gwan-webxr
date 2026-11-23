@@ -1,0 +1,65 @@
+TBBmalloc: skip allocation functions replacement in ucrtbase.dll: unknown prologue for function _msize
+Blender 3.3.21 (hash e016c21db151 built 2024-07-15 10:54:12)
+Read blend: D:\Desktop\한고미v2\output\Hangomi_v2_Restored\Hangomi_v2_Restored_Unrigged.blend
+Fra:1 Mem:33.35M (Peak 33.36M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hangomi_Head
+Fra:1 Mem:33.35M (Peak 33.36M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hangomi_Tail
+Fra:1 Mem:40.36M (Peak 40.82M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:40.32M (Peak 40.82M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading Hangomi_Tail_BaseColor
+Fra:1 Mem:40.32M (Peak 40.82M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading Hangomi_Leg_R_BaseColor
+Fra:1 Mem:40.32M (Peak 40.82M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading Hangomi_Arm_L_BaseColor
+Fra:1 Mem:63.37M (Peak 139.39M) | Time:00:00.07 | Mem:33.00M, Peak:33.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:63.37M (Peak 139.39M) | Time:00:00.07 | Mem:33.00M, Peak:33.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:63.37M (Peak 139.39M) | Time:00:00.07 | Mem:33.00M, Peak:33.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:63.37M (Peak 139.39M) | Time:00:00.07 | Mem:33.00M, Peak:33.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:63.88M (Peak 139.39M) | Time:00:00.09 | Mem:33.01M, Peak:33.01M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:63.88M (Peak 139.39M) | Time:00:00.09 | Mem:33.01M, Peak:33.01M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:63.88M (Peak 139.39M) | Time:00:00.09 | Mem:33.01M, Peak:33.01M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:63.88M (Peak 139.39M) | Time:00:00.09 | Mem:33.01M, Peak:33.01M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:63.88M (Peak 139.39M) | Time:00:00.09 | Mem:33.01M, Peak:33.01M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:63.88M (Peak 139.39M) | Time:00:00.09 | Mem:33.01M, Peak:33.01M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:63.88M (Peak 139.39M) | Time:00:00.09 | Mem:33.01M, Peak:33.01M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:63.88M (Peak 139.39M) | Time:00:00.09 | Mem:33.01M, Peak:33.01M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:63.88M (Peak 139.39M) | Time:00:00.09 | Mem:33.01M, Peak:33.01M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:63.88M (Peak 139.39M) | Time:00:00.09 | Mem:33.01M, Peak:33.01M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:65.46M (Peak 139.39M) | Time:00:00.09 | Mem:33.01M, Peak:33.01M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:67.43M (Peak 139.39M) | Time:00:00.09 | Mem:33.01M, Peak:33.01M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:67.43M (Peak 139.39M) | Time:00:00.09 | Mem:34.98M, Peak:34.98M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:67.43M (Peak 139.39M) | Time:00:00.09 | Mem:34.98M, Peak:34.98M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:67.43M (Peak 139.39M) | Time:00:00.09 | Mem:40.76M, Peak:40.76M | Scene, ViewLayer | Updating Scene BVH | Building BVH 0%
+Fra:1 Mem:67.43M (Peak 139.39M) | Time:00:00.09 | Mem:43.69M, Peak:47.69M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:67.43M (Peak 139.39M) | Time:00:00.09 | Mem:43.69M, Peak:47.69M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:74.35M (Peak 139.39M) | Time:00:00.10 | Mem:43.69M, Peak:47.69M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:74.35M (Peak 139.39M) | Time:00:00.10 | Mem:50.60M, Peak:50.60M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:74.35M (Peak 139.39M) | Time:00:00.10 | Mem:50.60M, Peak:50.60M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:74.35M (Peak 139.39M) | Time:00:00.10 | Mem:50.60M, Peak:50.60M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:74.35M (Peak 139.39M) | Time:00:00.10 | Mem:50.60M, Peak:50.60M | Scene, ViewLayer | Updating Images | Loading 6.png
+Fra:1 Mem:75.08M (Peak 139.39M) | Time:00:00.10 | Mem:51.34M, Peak:51.34M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:75.08M (Peak 139.39M) | Time:00:00.10 | Mem:51.34M, Peak:51.34M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:75.08M (Peak 139.39M) | Time:00:00.10 | Mem:51.59M, Peak:51.59M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:75.08M (Peak 139.39M) | Time:00:00.10 | Mem:51.59M, Peak:51.59M | Scene, ViewLayer | Updating Lights | Computing distribution
+Fra:1 Mem:75.08M (Peak 139.39M) | Time:00:00.10 | Mem:51.59M, Peak:51.59M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:75.09M (Peak 139.39M) | Time:00:00.10 | Mem:51.59M, Peak:51.59M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:75.09M (Peak 139.39M) | Time:00:00.10 | Mem:51.34M, Peak:51.59M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:75.09M (Peak 139.39M) | Time:00:00.10 | Mem:51.60M, Peak:51.60M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:75.09M (Peak 139.39M) | Time:00:00.10 | Mem:51.60M, Peak:51.60M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:75.09M (Peak 139.39M) | Time:00:00.10 | Mem:51.60M, Peak:51.60M | Scene, ViewLayer | Sample 0/24
+Fra:1 Mem:154.85M (Peak 154.85M) | Time:00:00.23 | Remaining:00:02.99 | Mem:131.34M, Peak:131.34M | Scene, ViewLayer | Sample 1/24
+Fra:1 Mem:188.42M (Peak 238.77M) | Time:00:04.63 | Mem:131.34M, Peak:131.34M | Scene, ViewLayer | Sample 24/24
+Fra:1 Mem:188.42M (Peak 238.77M) | Time:00:04.63 | Mem:131.34M, Peak:131.34M | Scene, ViewLayer | Finished
+Saved: 'D:\Desktop\한고미v2\work\ear_correction_side.png'
+ Time: 00:05.10 (Saving: 00:00.46)
+
+Fra:1 Mem:277.48M (Peak 294.15M) | Time:00:05.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Hangomi_Head
+Fra:1 Mem:278.14M (Peak 294.15M) | Time:00:05.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Hangomi_Arm_R
+Fra:1 Mem:278.14M (Peak 294.15M) | Time:00:05.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Hangomi_Tail
+Fra:1 Mem:284.16M (Peak 294.15M) | Time:00:05.23 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:284.15M (Peak 294.15M) | Time:00:05.23 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Hangomi_Tail_BaseColor
+Fra:1 Mem:284.15M (Peak 294.15M) | Time:00:05.23 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Hangomi_Arm_L_BaseColor
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Total files 11 | Changed 0 | Failed 0
+imb_savepng: Cannot open file for writing: 'C:\Users\User\.thumbnails\large\blender_47684_7a3f69a97259dc8d0e48d1d36d416e25.png.png'
+Info: Saved "ear_corrected.blend"
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Saved "ear_corrected.blend"
+
+Blender quit

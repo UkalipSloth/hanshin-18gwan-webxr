@@ -1,0 +1,128 @@
+[
+  {
+    "part": "Hangomi_Head",
+    "vertices": 21724,
+    "polygons": 21722,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "signed_volume": 0.0970152139692424,
+    "connector_center": [
+      0,
+      0.012,
+      0.49
+    ],
+    "connector_radii": [
+      0.104,
+      0.104,
+      0.082
+    ]
+  },
+  {
+    "part": "Hangomi_Body",
+    "vertices": 10136,
+    "polygons": 10134,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "signed_volume": 0.0405429384020221,
+    "connector_center": [
+      0,
+      0.012,
+      0.507
+    ],
+    "connector_radii": [
+      0.106,
+      0.106,
+      0.083
+    ]
+  },
+  {
+    "part": "Hangomi_Leg_L",
+    "vertices": 5492,
+    "polygons": 5490,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "signed_volume": 0.006749097339643662,
+    "connector_center": [
+      0.09,
+      0.013,
+      0.177
+    ],
+    "connector_radii": [
+      0.075,
+      0.1,
+      0.087
+    ]
+  },
+  {
+    "part": "Hangomi_Leg_R",
+    "vertices": 4310,
+    "polygons": 4308,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "signed_volume": 0.007690539425438221,
+    "connector_center": [
+      -0.09,
+      0.013,
+      0.177
+    ],
+    "connector_radii": [
+      0.075,
+      0.1,
+      0.087
+    ]
+  },
+  {
+    "part": "Hangomi_Arm_R",
+    "vertices": 3932,
+    "polygons": 3930,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "signed_volume": 0.0036213058627098853,
+    "connector_center": [
+      -0.143,
+      0.012,
+      0.443
+    ],
+    "connector_radii": [
+      0.063,
+      0.059,
+      0.062
+    ]
+  },
+  {
+    "part": "Hangomi_Arm_L",
+    "vertices": 3828,
+    "polygons": 3826,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "signed_volume": 0.0036409348756047404,
+    "connector_center": [
+      0.143,
+      0.012,
+      0.443
+    ],
+    "connector_radii": [
+      0.063,
+      0.059,
+      0.062
+    ]
+  },
+  {
+    "part": "Hangomi_Tail",
+    "vertices": 2368,
+    "polygons": 2366,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "signed_volume": 0.0007169377108950694,
+    "connector_center": [
+      0,
+      0.165,
+      0.215
+    ],
+    "connector_radii": [
+      0.042,
+      0.061,
+      0.045
+    ]
+  }
+]

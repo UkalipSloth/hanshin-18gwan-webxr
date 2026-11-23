@@ -1,0 +1,254 @@
+[
+  {
+    "part": "Head",
+    "axis": "Z",
+    "degrees": -45,
+    "surface_overlap_pairs": 247,
+    "overlap": true
+  },
+  {
+    "part": "Head",
+    "axis": "Z",
+    "degrees": -30,
+    "surface_overlap_pairs": 240,
+    "overlap": true
+  },
+  {
+    "part": "Head",
+    "axis": "Z",
+    "degrees": 0,
+    "surface_overlap_pairs": 232,
+    "overlap": true
+  },
+  {
+    "part": "Head",
+    "axis": "Z",
+    "degrees": 30,
+    "surface_overlap_pairs": 243,
+    "overlap": true
+  },
+  {
+    "part": "Head",
+    "axis": "Z",
+    "degrees": 45,
+    "surface_overlap_pairs": 244,
+    "overlap": true
+  },
+  {
+    "part": "Head",
+    "axis": "X",
+    "degrees": -20,
+    "surface_overlap_pairs": 284,
+    "overlap": true
+  },
+  {
+    "part": "Head",
+    "axis": "X",
+    "degrees": 20,
+    "surface_overlap_pairs": 318,
+    "overlap": true
+  },
+  {
+    "part": "Head",
+    "axis": "Y",
+    "degrees": -20,
+    "surface_overlap_pairs": 310,
+    "overlap": true
+  },
+  {
+    "part": "Head",
+    "axis": "Y",
+    "degrees": 20,
+    "surface_overlap_pairs": 303,
+    "overlap": true
+  },
+  {
+    "part": "Arm_L",
+    "axis": "Y",
+    "degrees": -45,
+    "surface_overlap_pairs": 202,
+    "overlap": true
+  },
+  {
+    "part": "Arm_L",
+    "axis": "Y",
+    "degrees": 0,
+    "surface_overlap_pairs": 219,
+    "overlap": true
+  },
+  {
+    "part": "Arm_L",
+    "axis": "Y",
+    "degrees": 30,
+    "surface_overlap_pairs": 230,
+    "overlap": true
+  },
+  {
+    "part": "Arm_L",
+    "axis": "Y",
+    "degrees": 60,
+    "surface_overlap_pairs": 235,
+    "overlap": true
+  },
+  {
+    "part": "Arm_L",
+    "axis": "Y",
+    "degrees": 75,
+    "surface_overlap_pairs": 252,
+    "overlap": true
+  },
+  {
+    "part": "Arm_R",
+    "axis": "Y",
+    "degrees": -75,
+    "surface_overlap_pairs": 250,
+    "overlap": true
+  },
+  {
+    "part": "Arm_R",
+    "axis": "Y",
+    "degrees": -60,
+    "surface_overlap_pairs": 251,
+    "overlap": true
+  },
+  {
+    "part": "Arm_R",
+    "axis": "Y",
+    "degrees": -30,
+    "surface_overlap_pairs": 231,
+    "overlap": true
+  },
+  {
+    "part": "Arm_R",
+    "axis": "Y",
+    "degrees": 0,
+    "surface_overlap_pairs": 230,
+    "overlap": true
+  },
+  {
+    "part": "Arm_R",
+    "axis": "Y",
+    "degrees": 45,
+    "surface_overlap_pairs": 186,
+    "overlap": true
+  },
+  {
+    "part": "Leg_L",
+    "axis": "X",
+    "degrees": -45,
+    "surface_overlap_pairs": 312,
+    "overlap": true
+  },
+  {
+    "part": "Leg_L",
+    "axis": "X",
+    "degrees": -30,
+    "surface_overlap_pairs": 304,
+    "overlap": true
+  },
+  {
+    "part": "Leg_L",
+    "axis": "X",
+    "degrees": 0,
+    "surface_overlap_pairs": 351,
+    "overlap": true
+  },
+  {
+    "part": "Leg_L",
+    "axis": "X",
+    "degrees": 30,
+    "surface_overlap_pairs": 301,
+    "overlap": true
+  },
+  {
+    "part": "Leg_L",
+    "axis": "X",
+    "degrees": 45,
+    "surface_overlap_pairs": 289,
+    "overlap": true
+  },
+  {
+    "part": "Leg_L",
+    "axis": "Y",
+    "degrees": -30,
+    "surface_overlap_pairs": 285,
+    "overlap": true
+  },
+  {
+    "part": "Leg_L",
+    "axis": "Y",
+    "degrees": 30,
+    "surface_overlap_pairs": 348,
+    "overlap": true
+  },
+  {
+    "part": "Leg_R",
+    "axis": "X",
+    "degrees": -45,
+    "surface_overlap_pairs": 285,
+    "overlap": true
+  },
+  {
+    "part": "Leg_R",
+    "axis": "X",
+    "degrees": -30,
+    "surface_overlap_pairs": 262,
+    "overlap": true
+  },
+  {
+    "part": "Leg_R",
+    "axis": "X",
+    "degrees": 0,
+    "surface_overlap_pairs": 259,
+    "overlap": true
+  },
+  {
+    "part": "Leg_R",
+    "axis": "X",
+    "degrees": 30,
+    "surface_overlap_pairs": 274,
+    "overlap": true
+  },
+  {
+    "part": "Leg_R",
+    "axis": "X",
+    "degrees": 45,
+    "surface_overlap_pairs": 278,
+    "overlap": true
+  },
+  {
+    "part": "Leg_R",
+    "axis": "Y",
+    "degrees": -30,
+    "surface_overlap_pairs": 236,
+    "overlap": true
+  },
+  {
+    "part": "Leg_R",
+    "axis": "Y",
+    "degrees": 30,
+    "surface_overlap_pairs": 285,
+    "overlap": true
+  },
+  {
+    "part": "Tail",
+    "axis": "Z",
+    "degrees": -30,
+    "surface_overlap_pairs": 127,
+    "overlap": true
+  },
+  {
+    "part": "Tail",
+    "axis": "Z",
+    "degrees": 0,
+    "surface_overlap_pairs": 107,
+    "overlap": true
+  },
+  {
+    "part": "Tail",
+    "axis": "Z",
+    "degrees": 30,
+    "surface_overlap_pairs": 127,
+    "overlap": true
+  }
+]
