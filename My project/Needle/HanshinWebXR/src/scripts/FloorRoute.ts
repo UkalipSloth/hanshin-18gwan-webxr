@@ -157,10 +157,11 @@ export class FloorRoute extends Behaviour {
         await this.sayAs(mascot, name, nh.lines, color);
         if (!this.alive()) return;
         // XR(카메라) 화면을 잠시 멈추고 2D 화면에서 선택
+        const wasXR = this.context.isInAR;
         this.game.exitXR();
         const stage = next?.floor ?? "다음";
         for (; ;) {
-            const pick = await this.ui.pauseHint(stage, nh.main);
+            const pick = await this.ui.pauseHint(stage, nh.main, wasXR);
             if (!this.alive()) return;
             if (pick === "exit") {
                 this.game.exitXR();
@@ -268,14 +269,14 @@ export class FloorRoute extends Behaviour {
         ui.actions([
             ...(survey ? [{ label: "📝 설문", primary: true, onClick: () => { navigator.clipboard?.writeText(GameState.summaryText()).catch(() => { }); window.open(survey, "_blank", "noopener"); } }] : []),
             { label: "탐험 기록", onClick: () => ui.showMap(this.floorId) },
-            { label: "처음부터 다시", onClick: () => { GameState.reset(); ui.refreshHeader(); this.game.goTo("1"); } },
+            { label: "처음부터 다시", onClick: () => { GameState.reset(); ui.refreshHeader(); this.game.goTo(GameState.floors[0].qr); } },
         ]);
     }
 
     // ---------------- 가짜 QR (서브 힌트) ----------------
     private async runFake() {
         const ui = this.ui;
-        const fake = GameState.fakeById(this.game.currentQr);
+        const fake = GameState.fakeByQr(this.game.currentQr);
         if (!fake) { console.error("[FloorRoute] unknown fake QR", this.game.currentQr); return; }
         const target = GameState.floorById(fake.for)!;
         ui.setFloor("??? QR", `${target.floor} 서브 힌트`);

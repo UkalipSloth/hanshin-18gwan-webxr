@@ -48,10 +48,27 @@ export class HanshinGame extends Behaviour {
     start() {
         if (!this.switcher) this.switcher = this.gameObject.getComponent(SceneSwitcher);
         // QR 주소 ?qr=1..5 (진짜) / 2a·2b… (가짜). 없으면 1단계(입구)
-        this.goTo(GameState.readQrParam() ?? "1");
+        this.goTo(GameState.readQrParam() ?? GameState.floors[0].qr);
         this.fitCamera();
         window.addEventListener("resize", this.onResize);
         this.setupAR();
+        this.checkInAppBrowser();
+    }
+
+    /** 카카오톡·네이버 등 앱 안 브라우저 → 기록이 끊기고 AR이 안 되므로 외부 브라우저 안내 (세션당 1번) */
+    private checkInAppBrowser() {
+        const ua = navigator.userAgent;
+        const apps: [RegExp, string][] = [[/KAKAOTALK/i, "카카오톡"], [/NAVER\(inapp|NAVER/i, "네이버 앱"], [/Instagram/i, "인스타그램"],
+            [/FBAN|FBAV/i, "페이스북"], [/Line\//i, "라인"], [/DaumApps/i, "다음 앱"], [/everytime/i, "에브리타임"], [/; wv\)/, "앱"]];
+        const hit = apps.find(([re]) => re.test(ua));
+        if (!hit) return;
+        try { if (sessionStorage.getItem("hx_inapp_warned")) return; sessionStorage.setItem("hx_inapp_warned", "1"); } catch { /* 무시 */ }
+        const android = /Android/i.test(ua);
+        const url = location.href;
+        this.ui.inAppWarning(hit[1], android, () => {
+            if (/KAKAOTALK/i.test(ua)) location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(url);
+            else location.href = `intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;end`;
+        });
     }
 
     // ---------------- AR ----------------
@@ -140,12 +157,18 @@ export class HanshinGame extends Behaviour {
     async goTo(qr: string) {
         const { floor, fake } = GameState.resolveQr(qr);
         if ((!floor && !fake) || !this.switcher || this.loading) {
-            if (!floor && !fake) this.ui.toast("알 수 없는 QR이에요. 다시 찍어 주세요!", 2500);
+            if (!floor && !fake) {
+                // 주소를 직접 바꿔 들어오면 여기로 옴 → 숨은 QR을 찾도록 안내만 보여 줌
+                this.ui.setFloor("18관 탐험", "QR을 찾아 주세요");
+                this.ui.infoCard(c => {
+                    c.innerHTML = `<div class="tag">QR을 확인해 주세요</div><div class="nm" style="margin-top:8px">이 주소로는 열 수 없어요</div><div class="tx">장준하통일관 곳곳에 숨은 QR을 휴대폰 <b>기본 카메라</b>로 찍어 주세요. 첫 QR은 18관 1층 입구에 있어요!</div>`;
+                }, [{ label: "탐험 기록 보기", primary: true }]).then(() => this.ui.showMap());
+            }
             return;
         }
         this.loading = true;
         this.focus = null;
-        this.currentQr = floor ? floor.qr : fake!.id;
+        this.currentQr = floor ? floor.qr : (fake as any).qr;
         this.ui.clearBottom();
         this.ui.hint(null);
         this.ui.hidePause();

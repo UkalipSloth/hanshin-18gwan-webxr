@@ -181,6 +181,24 @@ export class HanshinUI {
         return new Promise(res => this.gateWaiters.push(res));
     }
 
+    /** 음성 읽기 켜짐 여부 */
+    voiceOn = false;
+    private speak(text: string): Promise<void> {
+        if (!this.voiceOn || !("speechSynthesis" in window)) return Promise.resolve();
+        return new Promise(res => {
+            try {
+                speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text.replace(/[『』「」“”]/g, ""));
+                u.lang = "ko-KR"; u.rate = 1.05; u.pitch = 1.15;
+                const ko = speechSynthesis.getVoices().find(v => v.lang?.startsWith("ko"));
+                if (ko) u.voice = ko;
+                u.onend = () => res(); u.onerror = () => res();
+                speechSynthesis.speak(u);
+                setTimeout(res, 2000 + text.length * 160); // 음성이 안 끝나도 멈추지 않게
+            } catch { res(); }
+        });
+    }
+
     /** 대사 자동 넘김 (읽는 시간이 지나면 다음 줄로). 터치하면 바로 넘어감 */
     autoAdvance = true;
 
@@ -201,6 +219,19 @@ export class HanshinUI {
         this.floorEl = el("div", "hx-floor", top);
         this.labelEl = el("div", "hx-label", top);
         this.cluesEl = el("div", "hx-clues", top);
+        // 🔈 음성 읽기 (기기 음성으로 대사를 읽어 줌, 켜고 끄기는 이 기기에 기억)
+        const voiceBtn = el("button", "hx-btn-icon", top) as HTMLButtonElement;
+        const setVoiceIcon = () => { voiceBtn.textContent = this.voiceOn ? "🔊" : "🔈"; voiceBtn.title = this.voiceOn ? "음성 끄기" : "음성으로 듣기"; };
+        try { this.voiceOn = localStorage.getItem("hx_voice") === "1"; } catch { /* 저장 불가 */ }
+        setVoiceIcon();
+        voiceBtn.style.display = "speechSynthesis" in window ? "" : "none";
+        voiceBtn.onclick = (e) => {
+            e.stopPropagation();
+            this.voiceOn = !this.voiceOn; setVoiceIcon();
+            try { localStorage.setItem("hx_voice", this.voiceOn ? "1" : "0"); } catch { /* 무시 */ }
+            if (!this.voiceOn) speechSynthesis.cancel();
+            else this.toast("🔊 마스코트가 대사를 읽어 줘요", 1600);
+        };
         const mapBtn = el("button", "hx-btn-icon", top, "지도");
         mapBtn.onclick = (e) => { e.stopPropagation(); this.showMap(); };
 
@@ -330,8 +361,10 @@ export class HanshinUI {
             onLine?.(i);
             const text = m ? m[2] : lines[i];
             this.interrupted = false;
+            const voice = this.speak(text);
             await this.typewrite(text);
-            if (!this.interrupted) await this.waitLine(text.length);
+            if (!this.interrupted) await this.waitLine(text.length, voice);
+            if ("speechSynthesis" in window) speechSynthesis.cancel();
             // 도중에 일시정지되면 같은 줄을 처음부터 다시
             if (this.interrupted) { this.interrupted = false; i--; continue; }
         }
@@ -339,12 +372,14 @@ export class HanshinUI {
     }
 
     /** 터치하거나, 자동 넘김이면 읽을 시간(글자 수 기준)이 지나면 다음 줄 */
-    private waitLine(chars: number) {
+    private waitLine(chars: number, voice?: Promise<void>) {
         return new Promise<void>(res => {
-            let timer: any = 0, raf = 0;
-            const done = () => { clearTimeout(timer); cancelAnimationFrame(raf); this.barEl.style.width = "0"; this.dialogResolve = null; res(); };
+            let timer: any = 0, raf = 0, fin = false;
+            const done = () => { if (fin) return; fin = true; clearTimeout(timer); cancelAnimationFrame(raf); this.barEl.style.width = "0"; this.dialogResolve = null; res(); };
             this.dialogResolve = done;
             if (!this.autoAdvance) return;
+            // 음성으로 읽는 중이면 다 읽은 뒤 0.7초 후 넘어감
+            if (this.voiceOn && voice) { this.barEl.style.width = "100%"; voice.then(() => { timer = setTimeout(done, 700); }); return; }
             const ms = 2200 + chars * 75;
             const t0 = performance.now();
             const tick = () => { this.barEl.style.width = Math.min(100, (performance.now() - t0) / ms * 100) + "%"; raf = requestAnimationFrame(tick); };
@@ -415,6 +450,7 @@ export class HanshinUI {
     }
 
     clearBottom() {
+        if ("speechSynthesis" in window) speechSynthesis.cancel();
         this.dialogEl.style.display = "none";
         this.choicesEl.style.display = "none";
         this.actionsEl.style.display = "none";
@@ -437,7 +473,7 @@ export class HanshinUI {
 
     // ---------- 메인 힌트 후 일시정지 화면 (XR이 아닌 2D 화면) ----------
     /** 반환: "sub" = 서브 힌트 보기, "exit" = XR 종료 */
-    pauseHint(stage: string, main: string): Promise<"sub" | "exit"> {
+    pauseHint(stage: string, main: string, wasXR = false): Promise<"sub" | "exit"> {
         this.clearBottom();
         this.pauseEl.innerHTML = "";
         this.pauseEl.style.display = "flex";
@@ -447,7 +483,8 @@ export class HanshinUI {
         el("div", "sub", this.pauseEl, "이 수업을 듣거나 검색해 본 사람이라면 금방 찾을 거예요.<br>모르겠다면 <b>서브 힌트</b>를 확인해 보세요!");
         const btns = el("div", "btns", this.pauseEl);
         const sub = el("button", "hx-act primary", btns, "🔍 서브 힌트 보기");
-        const exit = el("button", "hx-act ghost", btns, "XR 종료");
+        // AR로 보던 사람에겐 'XR 종료', 3D 화면(아이폰 등)으로 보던 사람에겐 '탐험 잠시 멈추기'
+        const exit = el("button", "hx-act ghost", btns, wasXR ? "XR 종료" : "탐험 잠시 멈추기");
         return new Promise(res => {
             sub.onclick = (e) => { e.stopPropagation(); res("sub"); };
             exit.onclick = (e) => { e.stopPropagation(); res("exit"); };
@@ -586,6 +623,18 @@ export class HanshinUI {
         return new Promise(res => b.onclick = (e) => { e.stopPropagation(); this.modalEl.style.display = "none"; res(); });
     }
 
+    // ---------- 앱 안 브라우저 경고 ----------
+    inAppWarning(appName: string, android: boolean, onOpen: () => void) {
+        this.infoCard(c => {
+            c.innerHTML = `<div class="tag">잠깐!</div><div class="nm" style="margin-top:8px">${appName} 안에서 열렸어요</div>`;
+            const t = document.createElement("div"); t.className = "tx"; c.appendChild(t);
+            t.textContent = android
+                ? "이대로 하면 QR을 찍을 때마다 진행 기록이 끊기고 AR도 안 될 수 있어요. 아래 버튼으로 Chrome(삼성 인터넷)에서 열어 주세요. 다음 QR부터는 휴대폰 기본 카메라로 찍어 주세요!"
+                : "이대로 하면 QR을 찍을 때마다 진행 기록이 끊길 수 있어요. 화면 오른쪽 아래(또는 위)의 ⋯ 버튼 → 'Safari로 열기'를 눌러 주세요. 다음 QR부터는 휴대폰 기본 카메라로 찍어 주세요!";
+        }, android ? [{ label: "그냥 계속" }, { label: "Chrome으로 열기", primary: true }] : [{ label: "알겠어요", primary: true }])
+            .then(i => { if (android && i === 1) onOpen(); });
+    }
+
     // ---------- 근거(출처) ----------
     showSource(src: Source) {
         const open = this.dialogResolve; // 대사 진행이 멈추지 않도록 그대로 둠
@@ -623,7 +672,11 @@ export class HanshinUI {
             const show = (i: number) => {
                 box.innerHTML = "";
                 if (i >= items.length) { this.modalEl.style.display = "none"; res(results); return; }
-                const it = items[i];
+                let it = items[i];
+                if (reveal) {   // 사후 퀴즈: 선지 순서를 섞어 '위치 기억'으로 맞히는 효과를 줄임
+                    const order = it.choices.map((_, k) => k).sort(() => Math.random() - 0.5);
+                    it = { ...it, choices: order.map(k => it.choices[k]), answer: order.indexOf(it.answer) };
+                }
                 const tag = el("div", "tag", box); tag.textContent = `${title} ${i + 1} / ${items.length}`;
                 if (it.level) el("span", "lv", tag).textContent = it.level;
                 el("div", undefined, box).textContent = i === 0 ? sub : "";

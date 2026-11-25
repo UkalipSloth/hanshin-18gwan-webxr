@@ -25,15 +25,15 @@ const urlFor = (qr) => { const u = new URL(base); u.searchParams.set("qr", Strin
 // 설치 목록: 진짜 QR + 그 스테이지의 가짜 QR
 const items = [];
 for (const f of scenario.floors) {
-    items.push({ id: f.qr, kind: "진짜", stage: f.floor, where: f.place ?? "", note: f.label });
+    items.push({ id: f.qr, label: f.id.replace("F", ""), kind: "진짜", stage: f.floor, where: f.place ?? "", note: f.label });
     for (const k of scenario.fakes.filter(x => x.for === f.id))
-        items.push({ id: k.id, kind: "가짜", stage: f.floor, where: k.spot ?? "(작성자 지정)", note: k.kind === "code" ? `서브힌트 A: 강의실 번호 ${f.subHints?.code ?? ""}` : "서브힌트 B: 진짜 QR 위치 사진" });
+        items.push({ id: k.qr, label: k.id, kind: "가짜", stage: f.floor, where: k.spot ?? "(작성자 지정)", note: k.kind === "code" ? `서브힌트 A: 강의실 번호 ${f.subHints?.code ?? ""}` : "서브힌트 B: 진짜 QR 위치 사진" });
 }
 
 const qrColor = { dark: "#1b2a6b", light: "#ffffff" };
 for (const it of items) {
     it.url = urlFor(it.id);
-    it.file = `QR_${it.id}.png`;
+    it.file = `QR_${it.label}.png`;
     // 오류정정 H(30%): 조금 긁히거나 가려져도 인식
     await QRCode.toFile(path.join(out, it.file), it.url, { errorCorrectionLevel: "H", width: 1200, margin: 2, color: qrColor });
     it.svg = await QRCode.toString(it.url, { type: "svg", errorCorrectionLevel: "H", margin: 1, color: qrColor });
@@ -65,12 +65,12 @@ ${items.map(it => `  <div class="wrap"><div class="card">
     <h2>18관 탐험 QR</h2>
     <h3>${esc(scenario.title)}</h3>
     ${it.svg}
-    <div class="who">휴대폰 카메라로 찍어 보세요!</div>
-  </div><div class="admin">관리용: ${esc(it.id)} · ${esc(it.kind)} · ${esc(it.stage)} · ${esc(it.note)}</div></div>`).join("\n")}
+    <div class="who">📷 휴대폰 <b>기본 카메라</b>로 찍어 주세요<br><span style="font-size:7pt;color:#8890b8">카카오톡·네이버 앱으로 찍으면 기록이 이어지지 않아요</span></div>
+  </div><div class="admin">관리용: ${esc(it.label)} · ${esc(it.kind)} · ${esc(it.stage)} · ${esc(it.note)}</div></div>`).join("\n")}
 </div></body></html>`;
 fs.writeFileSync(path.join(out, "print.html"), html, "utf8");
 
 // 설치 목록 (엑셀로 열기, BOM 포함)
-const csv = "﻿관리코드,구분,스테이지,설치 위치,내용,주소\n" + items.map(it => [it.id, it.kind, it.stage, it.where, it.note, it.url].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+const csv = "﻿관리코드,구분,스테이지,설치 위치,내용,주소\n" + items.map(it => [it.label, it.kind, it.stage, it.where, it.note, it.url].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
 fs.writeFileSync(path.join(out, "설치목록.csv"), csv, "utf8");
 console.log(`\n인쇄용 시트: ${path.join(out, "print.html")}\n설치 목록:   ${path.join(out, "설치목록.csv")}`);

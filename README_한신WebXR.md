@@ -13,7 +13,7 @@ Unity 6 (URP) + Needle Engine 5.1 (EDU 라이선스) · DB 없음 (localStorage 
 | `?qr=5` | STAGE 5 | 18308 | Scene5_5F_Ending | 3마스코트(돌아다님) + 유품 | 모은 것 보기 → 최종 추리 | 18관 탐험가 카드 | – |
 
 - 스테이지를 마치면 마스코트가 **메인 힌트**를 말함 → AR을 멈추고 2D 화면에 **[서브 힌트 보기] [XR 종료]**.
-- **가짜 QR (서브 힌트, 선택)**: 2·3·5단계에 2개씩 (`?qr=2a 2b 3a 3b 5a 5b`). 4단계는 없음.
+- **가짜 QR (서브 힌트, 선택)**: 2·3·5단계에 2개씩 (QR 값은 짐작할 수 없는 6자리 코드, scenario.json 의 qr). 4단계는 없음.
   - `a` = 강의실 번호 (예: 18207 → 18관 2층 07호), `b` = 진짜 QR 위치 사진 (`include/hints/2F.jpg` 등, 작성자 촬영)
   - 찍으면: 마스코트 놀리기 → **함정 배지** → **10초 미니게임**(마스코트 5번 잡기, 성공해야 힌트 공개) → **18관 TMI 카드**
   - 함정 배지 n/6 은 5단계 엔딩에서 보여 줌
@@ -23,7 +23,7 @@ Unity 6 (URP) + Needle Engine 5.1 (EDU 라이선스) · DB 없음 (localStorage 
 ## 2. 상태 관리 (DB 없음)
 
 - 저장 키: `localStorage["hanshin_18gwan_xr_v2"]` → `{ visited, clues, badges, hints, profCards }` (같은 기기·브라우저 범위)
-- 진입: QR마다 다른 주소 `https://<배포주소>/?qr=1..5 | 2a..5b`
+- 진입: QR마다 다른 주소 `https://<배포주소>/?qr=<6자리 코드>` (숫자 주소로는 열리지 않음)
 - 테스트용 초기화: `?reset=1`
 - 씬 전환: Main 씬의 `SceneSwitcher` (scenes 순서 = scenario.json `sceneIndex`, 마지막 5번 = 가짜 QR 공용 씬 Scene6_Fake)
 - 사진: 교수님 `include/professors/{lee,choi,lim,ryu}.jpg`, 서브 힌트 `include/hints/{2F,3F,5F}.jpg` (없으면 빈칸 표시)

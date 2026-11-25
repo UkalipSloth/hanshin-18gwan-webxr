@@ -67,13 +67,15 @@ export class GameState {
 
     static floorById(id: string): FloorData | undefined { return this.floors.find(f => f.id === id); }
     static fakeById(id: string): FakeData | undefined { return this.fakes.find(f => f.id === id); }
+    static fakeByQr(qr: string): FakeData | undefined { return this.fakes.find(f => (f as any).qr === qr); }
 
     /** QR 값 → 진짜 층(floor) 또는 가짜 QR(fake) */
     static resolveQr(qr: string): { floor?: FloorData; fake?: FakeData } {
         const q = qr.trim().toLowerCase();
-        const floor = this.floors.find(f => f.qr === q || f.id.toLowerCase() === q);
+        // 숫자·층 이름(1, 5F, 2a)으로는 열리지 않음 → QR을 직접 찾아야 함
+        const floor = this.floors.find(f => f.qr === q);
         if (floor) return { floor };
-        const fake = this.fakes.find(f => f.id === q);
+        const fake = this.fakes.find(f => (f as any).qr === q);
         return fake ? { fake } : {};
     }
 
