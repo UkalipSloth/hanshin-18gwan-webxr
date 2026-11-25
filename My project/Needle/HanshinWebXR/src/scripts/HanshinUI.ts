@@ -161,6 +161,26 @@ export class HanshinUI {
     private dialogResolve: (() => void) | null = null;
     private toastTimer: any = 0;
 
+    /** 이 시각(performance.now)까지는 대사를 멈춤 — AR 바닥 찾는 동안 대화를 놓치지 않게 */
+    private gateUntil = 0;
+    private gateWaiters: (() => void)[] = [];
+
+    /**
+     * 대사 일시정지: ms 동안 대화창을 숨기고 진행을 멈춤. 끝나면 보던 줄을 처음부터 다시 보여 줌.
+     * (AR 진입 직후 '바닥 비추기' 안내를 보는 동안 사용)
+     */
+    holdDialogue(ms: number) {
+        this.gateUntil = performance.now() + ms;
+        if (this.dialogResolve) { const r = this.dialogResolve; this.dialogResolve = null; this.interrupted = true; r(); }
+        setTimeout(() => { if (performance.now() >= this.gateUntil - 5) { const w = this.gateWaiters; this.gateWaiters = []; w.forEach(f => f()); } }, ms + 10);
+    }
+    get dialogueHeld() { return performance.now() < this.gateUntil; }
+    private interrupted = false;
+    private waitGate(): Promise<void> {
+        if (!this.dialogueHeld) return Promise.resolve();
+        return new Promise(res => this.gateWaiters.push(res));
+    }
+
     /** 대사 자동 넘김 (읽는 시간이 지나면 다음 줄로). 터치하면 바로 넘어감 */
     autoAdvance = true;
 
@@ -302,13 +322,18 @@ export class HanshinUI {
         this.speakerEl.style.background = color;
         this.speakerEl.style.display = speaker ? "inline-block" : "none";
         for (let i = 0; i < lines.length; i++) {
+            // AR 배치 안내 중이면 대화창을 숨기고 끝날 때까지 기다림
+            if (this.dialogueHeld) { this.dialogEl.style.display = "none"; await this.waitGate(); this.dialogEl.style.display = "block"; }
             // "한고미: 대사" 형식이면 화자 자동 분리
             const m = /^(\S{2,4}):\s*(.*)$/.exec(lines[i]);
             if (m) { this.speakerEl.textContent = m[1]; this.speakerEl.style.display = "inline-block"; }
             onLine?.(i);
             const text = m ? m[2] : lines[i];
+            this.interrupted = false;
             await this.typewrite(text);
-            await this.waitLine(text.length);
+            if (!this.interrupted) await this.waitLine(text.length);
+            // 도중에 일시정지되면 같은 줄을 처음부터 다시
+            if (this.interrupted) { this.interrupted = false; i--; continue; }
         }
         this.dialogEl.style.display = "none";
     }
@@ -333,6 +358,7 @@ export class HanshinUI {
             let i = 0;
             this.textEl.textContent = "";
             const skip = () => { i = text.length; };
+            if (this.dialogueHeld) { res(); return; }
             this.dialogResolve = skip; // 타이핑 중 터치 → 즉시 전체 표시
             const tick = () => {
                 i = Math.min(text.length, i + 2);

@@ -29,6 +29,9 @@ export class HanshinGame extends Behaviour {
     focus: Object3D | null = null;
     private tmp = new Vector3();
     private wasInAR = false;
+    /** AR 진입 후 바닥 안내를 보여 줄 시각 (5초) */
+    private arGuideUntil = 0;
+    static readonly ArGuideSeconds = 5;
 
     awake() {
         HanshinGame.instance = this;
@@ -74,10 +77,15 @@ export class HanshinGame extends Behaviour {
         if (inAR !== this.wasInAR) {
             this.wasInAR = inAR;
             this.ui.setARButton(!inAR && !!this.findWebXR());
+            if (inAR) {
+                // AR 시작: 바닥 안내를 5초만 보여 주고, 그동안 대사는 멈춤 → 5초 뒤 마스코트가 말하기 시작
+                this.arGuideUntil = performance.now() + HanshinGame.ArGuideSeconds * 1000;
+                this.ui.holdDialogue(HanshinGame.ArGuideSeconds * 1000);
+            }
         }
-        // 배치 전: 바닥 비추기 안내
-        if (inAR && !WebARSessionRoot.hasPlaced)
-            this.ui.guide(`<span class="ico">📱</span>바닥을 천천히 비춰 주세요<br>링이 보이면 화면을 <b>톡</b>!`);
+        // 배치 안내: AR 진입 후 5초 동안만 (배치를 먼저 끝내면 바로 사라짐)
+        if (inAR && !WebARSessionRoot.hasPlaced && performance.now() < this.arGuideUntil)
+            this.ui.guide(`<span class="ico">📱</span>바닥을 천천히 비춰 주세요<br>링이 보이면 화면을 <b>톡</b>!<br><small>잠시 후 마스코트가 말을 시작해요</small>`);
         else this.ui.guide(null);
         this.updateArrow(inAR && !WebARSessionRoot.hasPlaced);
     }
