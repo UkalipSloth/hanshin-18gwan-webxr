@@ -219,16 +219,24 @@ export class HanshinUI {
         this.floorEl = el("div", "hx-floor", top);
         this.labelEl = el("div", "hx-label", top);
         this.cluesEl = el("div", "hx-clues", top);
-        // 🔈 음성 읽기 (기기 음성으로 대사를 읽어 줌, 켜고 끄기는 이 기기에 기억)
+        // 🔈 음성 읽기: 기본은 꺼짐. 버튼을 눌러야 켜짐 (켠 상태는 지금 탐험 중인 탭에서만 유지)
         const voiceBtn = el("button", "hx-btn-icon", top) as HTMLButtonElement;
-        const setVoiceIcon = () => { voiceBtn.textContent = this.voiceOn ? "🔊" : "🔈"; voiceBtn.title = this.voiceOn ? "음성 끄기" : "음성으로 듣기"; };
-        try { this.voiceOn = localStorage.getItem("hx_voice") === "1"; } catch { /* 저장 불가 */ }
+        const setVoiceIcon = () => {
+            voiceBtn.textContent = this.voiceOn ? "🔊 음성" : "🔇 음성"; // 켜짐은 노란색으로 구분 (헤더 폭 절약)
+            voiceBtn.title = this.voiceOn ? "눌러서 음성 끄기" : "눌러서 대사를 음성으로 듣기";
+            voiceBtn.style.background = this.voiceOn ? "#ffd34d" : "";
+            voiceBtn.style.color = this.voiceOn ? "#1b2a6b" : "";
+        };
+        this.voiceOn = false;
+        try { this.voiceOn = sessionStorage.getItem("hx_voice") === "1"; } catch { /* 저장 불가 → 꺼짐 */ }
         setVoiceIcon();
         voiceBtn.style.display = "speechSynthesis" in window ? "" : "none";
+        voiceBtn.style.padding = "8px 8px"; voiceBtn.style.fontSize = "13px"; voiceBtn.style.whiteSpace = "nowrap";
         voiceBtn.onclick = (e) => {
             e.stopPropagation();
             this.voiceOn = !this.voiceOn; setVoiceIcon();
-            try { localStorage.setItem("hx_voice", this.voiceOn ? "1" : "0"); } catch { /* 무시 */ }
+            try { sessionStorage.setItem("hx_voice", this.voiceOn ? "1" : "0"); } catch { /* 무시 */ }
+            try { localStorage.removeItem("hx_voice"); } catch { /* 예전 버전 설정 정리 */ }
             if (!this.voiceOn) speechSynthesis.cancel();
             else this.toast("🔊 마스코트가 대사를 읽어 줘요", 1600);
         };
