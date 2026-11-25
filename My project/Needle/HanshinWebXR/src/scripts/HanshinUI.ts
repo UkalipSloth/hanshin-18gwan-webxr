@@ -6,6 +6,8 @@ import { GameState } from "./GameState.js";
  */
 export interface Question { q: string; choices: string[]; answer: number; hint?: string; }
 export interface Card { id?: string; name: string; keyword?: string; text: string; }
+export interface Source { label: string; url?: string; }
+export interface QuizItem { q: string; choices: string[]; answer: number; level?: string; }
 export interface Action { label: string; primary?: boolean; onClick: () => void; }
 
 const CSS = `
@@ -23,6 +25,31 @@ const CSS = `
 .hx-dialog{pointer-events:auto;background:#fffffff2;border-radius:18px;padding:14px 16px 12px;box-shadow:0 6px 24px #0004;display:none;animation:hxUp .25s ease-out}
 .hx-speaker{display:inline-block;font-size:14px;font-weight:800;color:#fff;padding:3px 10px;border-radius:12px;margin-bottom:6px}
 .hx-text{font-size:17px;line-height:1.6;min-height:54px;word-break:keep-all}
+.hx-src{display:none;border:0;background:#eef0ff;color:#3a3f9e;font-size:12px;font-weight:800;border-radius:10px;padding:4px 9px;margin-top:6px}
+.hx-goal{text-align:left;font-size:15px;line-height:1.55;padding-left:20px;margin:8px 0}
+.hx-goal li{margin-bottom:6px;word-break:keep-all}
+.hx-qz{width:min(360px,100%);background:#fff;border-radius:22px;padding:18px;box-shadow:0 10px 40px #0007}
+.hx-qz .tag{font-size:12px;font-weight:800;color:#5b4fc4;letter-spacing:.08em}
+.hx-qz .lv{display:inline-block;font-size:11px;font-weight:800;background:#eef0ff;color:#3a3f9e;border-radius:8px;padding:2px 7px;margin-left:6px}
+.hx-qz .q{font-size:17px;font-weight:800;color:#1b2a6b;margin:10px 0 12px;line-height:1.45;word-break:keep-all}
+.hx-qz .hx-choice{width:100%;margin-bottom:8px}
+.hx-qz .prog{height:5px;border-radius:3px;background:#eef0ff;margin-top:8px;overflow:hidden}
+.hx-qz .prog>div{height:100%;background:#5b4fc4}
+.hx-ta{width:100%;min-height:84px;border:2px solid #d9dcf3;border-radius:12px;padding:10px;font-size:16px;font-family:inherit;resize:none;margin-top:8px}
+.hx-res{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+.hx-res td{padding:7px 4px;border-bottom:1px solid #eef0ff;text-align:left}
+.hx-res td:last-child{text-align:right;font-weight:800;color:#1b2a6b}
+.hx-bars{display:flex;gap:14px;justify-content:center;align-items:flex-end;height:110px;margin:12px 0 4px}
+.hx-bars div{width:64px;border-radius:10px 10px 4px 4px;background:#c9cdea;display:flex;align-items:flex-start;justify-content:center;color:#1b2a6b;font-weight:900;padding-top:4px;font-size:15px}
+.hx-bars div.post{background:#ffd34d}
+.hx-bars-l{display:flex;gap:14px;justify-content:center;font-size:12px;color:#666}
+.hx-bars-l span{width:64px;text-align:center}
+.hx-dsn{width:min(360px,100%);background:#fff;border-radius:22px;padding:18px;box-shadow:0 10px 40px #0007;max-height:88%;overflow:auto;text-align:left}
+.hx-dsn h3{margin:0 0 6px;font-size:18px;color:#1b2a6b}
+.hx-dsn h4{margin:14px 0 6px;font-size:14px;color:#5b4fc4}
+.hx-dsn p,.hx-dsn td{font-size:13px;line-height:1.55;color:#333;word-break:keep-all}
+.hx-dsn td{padding:5px 4px;border-bottom:1px solid #eef0ff;vertical-align:top}
+.hx-dsn td:first-child{font-weight:800;color:#1b2a6b;white-space:nowrap}
 .hx-next{text-align:right;font-size:13px;color:#5b4fc4;font-weight:700;margin-top:4px;animation:hxBlink 1s infinite}
 .hx-bar{height:3px;border-radius:2px;background:#e3e5f5;margin-top:6px;overflow:hidden}
 .hx-bar>div{height:100%;width:0;background:#8f8fd6}
@@ -126,6 +153,7 @@ export class HanshinUI {
     root: HTMLDivElement;
     private floorEl: HTMLElement; private labelEl: HTMLElement; private cluesEl: HTMLElement;
     private hintEl: HTMLElement; private dialogEl: HTMLElement; private speakerEl: HTMLElement; private textEl: HTMLElement;
+    private srcBtn!: HTMLButtonElement; private curSource: Source | null = null;
     private choicesEl: HTMLElement; private actionsEl: HTMLElement; private modalEl: HTMLElement; private toastEl: HTMLElement;
     private loadingEl: HTMLElement; private loadingText: HTMLElement; private arBtn: HTMLButtonElement;
     private guideEl: HTMLElement; private arrowEl: HTMLElement; private barEl: HTMLElement;
@@ -163,6 +191,9 @@ export class HanshinUI {
         this.dialogEl = el("div", "hx-dialog", bottom);
         this.speakerEl = el("div", "hx-speaker", this.dialogEl);
         this.textEl = el("div", "hx-text", this.dialogEl);
+        // 근거 보기: 대사에 출처가 있으면 표시 (대화창 넘기기와 따로 동작)
+        this.srcBtn = el("button", "hx-src", this.dialogEl, "📖 출처") as HTMLButtonElement;
+        this.srcBtn.onclick = (e) => { e.stopPropagation(); if (this.curSource) this.showSource(this.curSource); };
         el("div", "hx-next", this.dialogEl, "터치해서 넘기기 ▶");
         this.barEl = el("div", undefined, el("div", "hx-bar", this.dialogEl));
         this.dialogEl.onclick = (e) => { e.stopPropagation(); const r = this.dialogResolve; this.dialogResolve = null; r?.(); };
@@ -262,8 +293,10 @@ export class HanshinUI {
 
     // ---------- dialogue ----------
     /** 여러 줄 대사를 한 줄씩 보여주고, 모두 읽으면 resolve */
-    async say(speaker: string, lines: string[], color = "#2e57c9", onLine?: (i: number) => void) {
+    async say(speaker: string, lines: string[], color = "#2e57c9", onLine?: (i: number) => void, source?: Source | null) {
         this.clearBottom();
+        this.curSource = source ?? null;
+        this.srcBtn.style.display = source ? "inline-block" : "none";
         this.dialogEl.style.display = "block";
         this.speakerEl.textContent = speaker;
         this.speakerEl.style.background = color;
@@ -527,6 +560,136 @@ export class HanshinUI {
         return new Promise(res => b.onclick = (e) => { e.stopPropagation(); this.modalEl.style.display = "none"; res(); });
     }
 
+    // ---------- 근거(출처) ----------
+    showSource(src: Source) {
+        const open = this.dialogResolve; // 대사 진행이 멈추지 않도록 그대로 둠
+        void open;
+        this.infoCard(c => {
+            c.innerHTML = `<div class="tag">📖 근거 자료</div>`;
+            const nm = document.createElement("div"); nm.className = "tx"; nm.style.marginTop = "10px"; nm.textContent = src.label; c.appendChild(nm);
+            if (src.url) {
+                const a = document.createElement("a"); a.href = src.url; a.target = "_blank"; a.rel = "noopener";
+                a.textContent = "원문 열기 ↗"; a.style.cssText = "display:inline-block;margin-top:10px;font-weight:800;color:#2e57c9";
+                a.onclick = (e) => e.stopPropagation();
+                c.appendChild(a);
+            }
+        }, [{ label: "닫기", primary: true }]);
+    }
+
+    // ---------- 학습 목표 (Gagné ② 목표 제시) ----------
+    objectives(goals: string[]): Promise<void> {
+        return this.infoCard(c => {
+            c.innerHTML = `<div class="tag">오늘의 탐험 목표</div><div class="nm" style="margin-top:8px">탐험이 끝나면 이렇게 될 거예요</div>`;
+            const ol = document.createElement("ol"); ol.className = "hx-goal"; c.appendChild(ol);
+            for (const g of goals) { const li = document.createElement("li"); li.textContent = g; ol.appendChild(li); }
+        }, [{ label: "좋아, 시작!", primary: true }]).then(() => { });
+    }
+
+    // ---------- 사전·사후 퀴즈 (한 번만 고름) ----------
+    /** reveal=false(사전): 정답 공개 안 함 / reveal=true(사후): 맞음·틀림 표시 */
+    quiz(title: string, sub: string, items: QuizItem[], reveal: boolean): Promise<boolean[]> {
+        this.clearBottom();
+        this.modalEl.innerHTML = "";
+        this.modalEl.style.display = "flex";
+        const box = el("div", "hx-qz", this.modalEl);
+        const results: boolean[] = [];
+        return new Promise(res => {
+            const show = (i: number) => {
+                box.innerHTML = "";
+                if (i >= items.length) { this.modalEl.style.display = "none"; res(results); return; }
+                const it = items[i];
+                const tag = el("div", "tag", box); tag.textContent = `${title} ${i + 1} / ${items.length}`;
+                if (it.level) el("span", "lv", tag).textContent = it.level;
+                el("div", undefined, box).textContent = i === 0 ? sub : "";
+                el("div", "q", box).textContent = it.q;
+                const readyAt = performance.now() + 400;
+                it.choices.forEach((c, idx) => {
+                    const b = el("button", "hx-choice", box) as HTMLButtonElement;
+                    b.textContent = `${idx + 1}. ${c}`;
+                    b.onclick = (e) => {
+                        e.stopPropagation();
+                        if (performance.now() < readyAt || results.length > i) return;
+                        const ok = idx === it.answer;
+                        results.push(ok);
+                        if (reveal) {
+                            b.classList.add(ok ? "right" : "wrong");
+                            if (!ok) (box.querySelectorAll(".hx-choice")[it.answer] as HTMLElement)?.classList.add("right");
+                            setTimeout(() => show(i + 1), ok ? 650 : 1300);
+                        } else { b.style.outline = "2px solid #5b4fc4"; setTimeout(() => show(i + 1), 300); }
+                    };
+                });
+                const pr = el("div", "prog", box); el("div", undefined, pr).style.width = `${(i / items.length) * 100}%`;
+            };
+            show(0);
+        });
+    }
+
+    // ---------- 성찰 (전이) ----------
+    reflect(prompt: string, placeholder: string, max = 60): Promise<string> {
+        this.clearBottom();
+        this.modalEl.innerHTML = "";
+        this.modalEl.style.display = "flex";
+        const c = el("div", "hx-card", this.modalEl);
+        c.innerHTML = `<div class="tag">나의 생각 적기</div>`;
+        const t = document.createElement("div"); t.className = "tx"; t.style.marginTop = "8px"; t.textContent = prompt; c.appendChild(t);
+        const ta = document.createElement("textarea"); ta.className = "hx-ta"; ta.maxLength = max; ta.placeholder = placeholder; c.appendChild(ta);
+        ta.addEventListener("pointerdown", e => e.stopPropagation());
+        const row = el("div", undefined, c); row.style.cssText = "display:flex;gap:8px;margin-top:12px";
+        const skip = el("button", "hx-act", row, "건너뛰기"); const ok = el("button", "hx-act primary", row, "카드에 새기기");
+        skip.style.marginTop = ok.style.marginTop = "0";
+        return new Promise(res => {
+            skip.onclick = (e) => { e.stopPropagation(); this.modalEl.style.display = "none"; res(""); };
+            ok.onclick = (e) => { e.stopPropagation(); this.modalEl.style.display = "none"; res(ta.value.trim()); };
+        });
+    }
+
+    // ---------- 학습 결과 (사전 vs 사후) ----------
+    result(pre: number | null, post: number, total: number, rows: [string, string][], surveyUrl?: string, copyText?: string): Promise<void> {
+        this.modalEl.innerHTML = "";
+        this.modalEl.style.display = "flex";
+        const c = el("div", "hx-card", this.modalEl);
+        c.innerHTML = `<div class="tag">나의 탐험 결과</div><div class="nm" style="margin-top:6px">퀴즈 점수 변화</div>`;
+        const bars = el("div", "hx-bars", c);
+        const h = (v: number) => `${Math.max(12, (v / total) * 100)}%`;
+        if (pre !== null) { const a = el("div", undefined, bars); a.style.height = h(pre); a.textContent = `${pre}`; }
+        const b = el("div", "post", bars); b.style.height = h(post); b.textContent = `${post}`;
+        const lab = el("div", "hx-bars-l", c);
+        if (pre !== null) el("span", undefined, lab).textContent = "탐험 전";
+        el("span", undefined, lab).textContent = "탐험 후";
+        const tb = el("table", "hx-res", c);
+        for (const [k, v] of rows) { const tr = el("tr", undefined, tb); el("td", undefined, tr).textContent = k; el("td", undefined, tr).textContent = v; }
+        const row = el("div", undefined, c); row.style.cssText = "display:flex;flex-direction:column;gap:8px;margin-top:12px";
+        if (surveyUrl) {
+            const s = el("button", "hx-act primary", row, "📝 1분 설문 참여하기"); s.style.marginTop = "0";
+            s.onclick = (e) => {
+                e.stopPropagation();
+                if (copyText) navigator.clipboard?.writeText(copyText).catch(() => { });
+                window.open(surveyUrl, "_blank", "noopener");
+            };
+        }
+        const done = el("button", "hx-act" + (surveyUrl ? "" : " primary"), row, "계속"); done.style.marginTop = "0";
+        return new Promise(res => done.onclick = (e) => { e.stopPropagation(); this.modalEl.style.display = "none"; res(); });
+    }
+
+    // ---------- 이 탐험의 설계 (교수설계·AI 활용 공개) ----------
+    showDesign(d: { arcs: string[][]; gagne: string; ai: string }, goals: string[]) {
+        this.modalEl.innerHTML = "";
+        this.modalEl.style.display = "flex";
+        const box = el("div", "hx-dsn", this.modalEl);
+        el("h3", undefined, box, "이 탐험은 이렇게 설계됐어요");
+        el("h4", undefined, box, "학습 목표");
+        const ol = el("ol", "hx-goal", box); for (const g of goals) el("li", undefined, ol).textContent = g;
+        el("h4", undefined, box, "동기 설계 (Keller ARCS)");
+        const tb = el("table", undefined, box);
+        for (const [k, v] of d.arcs) { const tr = el("tr", undefined, tb); el("td", undefined, tr).textContent = k; el("td", undefined, tr).textContent = v; }
+        el("h4", undefined, box, "수업 흐름 (Gagné 9가지 수업사태)");
+        el("p", undefined, box).textContent = d.gagne;
+        el("h4", undefined, box, "생성형 AI 활용");
+        el("p", undefined, box).textContent = d.ai;
+        const close = el("button", "hx-act primary", box, "닫기"); close.style.width = "100%"; close.style.marginTop = "12px";
+        close.onclick = (e) => { e.stopPropagation(); this.modalEl.style.display = "none"; };
+    }
+
     // ---------- floor map ----------
     /** 탐험 기록 (진행 현황만 보여 줌, 층 이동은 QR로만) */
     showMap(currentId?: string) {
@@ -545,6 +708,9 @@ export class HanshinUI {
             else if (d.visited.includes(f.id)) status = "진행 중";
             el("i", cls, row).textContent = status;
         }
+        const dsn = el("button", "hx-act", m, "🎓 이 탐험의 설계 보기");
+        dsn.style.width = "100%"; dsn.style.marginTop = "8px";
+        dsn.onclick = (e) => { e.stopPropagation(); this.showDesign(GameState.scenario.design as any, GameState.scenario.objectives); };
         const close = el("button", "hx-act", m, "닫기");
         close.style.width = "100%"; close.style.marginTop = "8px";
         close.onclick = (e) => { e.stopPropagation(); this.modalEl.style.display = "none"; };

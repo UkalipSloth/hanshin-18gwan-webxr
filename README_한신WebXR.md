@@ -103,3 +103,11 @@ Unity 6 (URP) + Needle Engine 5.1 (EDU 라이선스) · DB 없음 (localStorage 
   2. `git clone https://github.com/UkalipSloth/hanshin-18gwan-xr.git` 한 폴더에 `dist` 안의 내용을 덮어쓰기 (`.nojekyll` 파일은 지우지 말 것)
   3. `git add -A`, `git commit -m "업데이트"`, `git push` → 1~2분 뒤 반영
 - 코드 백업: 프로젝트 폴더에서 `git add -A`, `git commit -m "메모"`, `git push`
+
+## 7. 교수설계 · 과정 기록 문서
+
+- [docs/교수설계_근거.md](docs/교수설계_근거.md) — 학습 목표, Gagné 9사태·ARCS 대응, 사전·사후 퀴즈, 효과 측정(설문) 계획
+- [docs/개발과정_회고.md](docs/개발과정_회고.md) — 무엇에 집중했고 무엇을 실패했고 무엇을 얻었나
+- [docs/생성형AI_활용기록.md](docs/생성형AI_활용기록.md) — AI가 만들고 사람이 검증한 기록 + 체크리스트
+- 앱 안: 1단계 시작 시 학습 목표·탐험 전 퀴즈, 5단계 끝에 성찰·탐험 후 퀴즈·결과, 지도 → "🎓 이 탐험의 설계 보기", 설명마다 "📖 출처"
+- 설문: `scenario.json → surveyUrl` 에 구글폼 주소를 넣으면 결과 화면에 설문 버튼이 생기고 결과 요약이 자동 복사됨

@@ -18,12 +18,18 @@ export interface SaveData {
     hints: string[];     // 공개한 서브 힌트 (fake id)
     profCards: string[]; // 모은 교수님 포토카드 id
     firstVisit: number;
+    // ---- 학습 기록 (이 기기에만 저장, 설문 때 복사해 붙여 넣기) ----
+    pre: boolean[] | null;   // 사전 퀴즈 정오
+    post: boolean[] | null;  // 사후 퀴즈 정오
+    wrong: Record<string, number>;               // 단계별 추리 오답 수
+    times: Record<string, { s: number; e?: number }>; // 단계별 시작·완료 시각(ms)
+    reflection: string;      // 성찰 한 문장
 }
 
 const STORAGE_KEY = "hanshin_18gwan_xr_v2";
 const VERSION = 2;
 
-const blank = (): SaveData => ({ version: VERSION, visited: [], clues: [], badges: [], hints: [], profCards: [], firstVisit: Date.now() });
+const blank = (): SaveData => ({ version: VERSION, visited: [], clues: [], badges: [], hints: [], profCards: [], firstVisit: Date.now(), pre: null, post: null, wrong: {}, times: {}, reflection: "" });
 
 export class GameState {
 
@@ -91,6 +97,24 @@ export class GameState {
     static addBadge(id: string) { return this.pushUnique(this.data.badges, id); }
     static addHint(id: string) { return this.pushUnique(this.data.hints, id); }
     static addProfCard(id: string) { return this.pushUnique(this.data.profCards, id); }
+
+    // ---------- 학습 기록 ----------
+    static stageStart(id: string) { if (!this.data.times[id]) { this.data.times[id] = { s: Date.now() }; this.save(); } }
+    static stageEnd(id: string) { const t = this.data.times[id]; if (t && !t.e) { t.e = Date.now(); this.save(); } }
+    static addWrong(id: string, n: number) { if (n > 0) { this.data.wrong[id] = (this.data.wrong[id] ?? 0) + n; this.save(); } }
+    static setPre(r: boolean[]) { this.data.pre = r; this.save(); }
+    static setPost(r: boolean[]) { this.data.post = r; this.save(); }
+    static setReflection(t: string) { this.data.reflection = t; this.save(); }
+    static score(r: boolean[] | null) { return r ? r.filter(Boolean).length : null; }
+
+    /** 설문에 붙여 넣을 요약 (개인정보 없음) */
+    static summaryText(): string {
+        const d = this.data, q = this.scenario.quiz.length;
+        const mins = Math.round((Date.now() - d.firstVisit) / 60000);
+        const wrong = Object.values(d.wrong).reduce((a, b) => a + b, 0);
+        return [`사전 ${this.score(d.pre) ?? "-"}/${q}`, `사후 ${this.score(d.post) ?? "-"}/${q}`, `오답 ${wrong}`, `배지 ${d.badges.length}/${this.fakes.length}`,
+            `포토카드 ${d.profCards.length}/${this.professors.length}`, `소요 ${mins}분`, `성찰: ${d.reflection || "-"}`].join(" | ");
+    }
 
     // ---------- URL ----------
     static readQrParam(): string | null {

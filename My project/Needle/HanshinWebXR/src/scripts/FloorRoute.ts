@@ -61,13 +61,23 @@ export class FloorRoute extends Behaviour {
         await this.wait(700);
         if (!this.alive()) return;
 
+        // 1단계 첫 방문: 학습 목표 제시 → 사전 퀴즈 (Gagné ②③)
+        if (this.floorId === "1F" && !GameState.data.pre) {
+            await this.ui.objectives(GameState.scenario.objectives);
+            if (!this.alive()) return;
+            const pre = await this.ui.quiz("탐험 전 퀴즈", "지금 아는 만큼만 골라 봐! 정답은 탐험 끝에 공개돼.", GameState.scenario.quiz as any, false);
+            if (!this.alive()) return;
+            GameState.setPre(pre);
+        }
+        GameState.stageStart(this.floorId);
+
         if (GameState.floorCleared(this.floorId)) {
             await this.sayAs(mascot, name, [`다시 왔구나! 여기 단서는 이미 찾았어. 메인 힌트를 한 번 더 알려 줄게.`], color);
             if (!this.alive()) return;
             return this.nextHint(floor, mascot, name, color);
         }
 
-        await this.sayAs(mascot, name, floor.intro, color);
+        await this.sayAs(mascot, name, floor.intro, color, floor.introSource);
         if (!this.alive()) return;
 
         const relics = this.gameObject.getComponentsInChildren(RelicTap);
@@ -79,7 +89,7 @@ export class FloorRoute extends Behaviour {
 
         for (const q of (floor.questions ?? []) as Question[]) {
             mascot?.hold(true);                 // 빅 이벤트: 문제 출제 → 걷기 멈추고 '고민' 동작
-            await ui.ask(q);
+            GameState.addWrong(this.floorId, await ui.ask(q));
             if (!this.alive()) return;
             mascot?.hold(false);
             Effects.burst(this.anchor, color, 50, 0.5);
@@ -88,6 +98,7 @@ export class FloorRoute extends Behaviour {
         }
 
         const clue: Card = floor.clue;
+        GameState.stageEnd(this.floorId);
         if (clue) {
             GameState.addClue(clue.id!);
             Effects.burst(this.anchor, "#ffd34d", 120, 0.9);
@@ -120,7 +131,7 @@ export class FloorRoute extends Behaviour {
                     mascot?.react("Event_Point", 1.6);
                     await this.wait(900);
                     if (!this.alive()) return;
-                    await this.sayAs(mascot, `${name} · ${d.name}`, [d.text], color);
+                    await this.sayAs(mascot, `${name} · ${d.name}`, [d.text], color, d.source);
                     if (!this.alive()) return;
                     if (!tapped.found) { tapped.found = true; found++; }
                     busy = false;
@@ -174,6 +185,7 @@ export class FloorRoute extends Behaviour {
     private async runCards(floor: FloorData) {
         const ui = this.ui;
         this.focus = this.gameObject.children.find(c => c.name.startsWith("PhotoCard")) ?? null;
+        GameState.stageStart(this.floorId);
         if (!GameState.floorCleared(this.floorId)) {
             await ui.say("안내", floor.intro, "#e0a420");
             if (!this.alive()) return;
@@ -185,6 +197,7 @@ export class FloorRoute extends Behaviour {
             Effects.confetti(this.anchor, 4);
             ui.toast(`🎉 ${tries}번 만에 모두 맞혔어요!`, 2400);
             GameState.addClue(floor.clue.id);
+            GameState.stageEnd(this.floorId);
             await ui.showCard(floor.clue, "포토카드 4장 수집 완료!");
             if (!this.alive()) return;
         }
@@ -198,7 +211,8 @@ export class FloorRoute extends Behaviour {
         this.focus = this.mascots[1]?.gameObject ?? null;
         for (const m of this.mascots) { m.appear(); await this.wait(450); }
         if (!this.alive()) return;
-        await this.sayWithTalk(floor.intro, true);
+        GameState.stageStart(this.floorId);
+        await this.sayWithTalk(floor.intro, true, floor.introSource);
         if (!this.alive()) return;
 
         // 지금까지 모은 것 한눈에
@@ -213,9 +227,10 @@ export class FloorRoute extends Behaviour {
         if (!this.alive()) return;
 
         this.mascots.forEach(m => m.hold(true));
-        await ui.ask(floor.finalQuestion as Question);
+        GameState.addWrong(this.floorId, await ui.ask(floor.finalQuestion as Question));
         if (!this.alive()) return;
         this.mascots.forEach(m => m.hold(false));
+        GameState.stageEnd(this.floorId);
 
         Effects.confetti(this.anchor, 6);
         this.mascots.forEach((m, i) => setTimeout(() => { m.dance(); Effects.burst(m.gameObject, m.color, 80, 0.7); }, i * 250));
@@ -223,13 +238,35 @@ export class FloorRoute extends Behaviour {
         await ui.say("", floor.outro, "#1b2a6b");
         if (!this.alive()) return;
 
+        // 성찰 → 사후 퀴즈 → 결과 (Gagné ⑧ 평가 · ⑨ 전이)
+        const sc = GameState.scenario;
+        const ref = await ui.reflect(sc.reflection.prompt, sc.reflection.placeholder, sc.reflection.maxLength);
+        if (!this.alive()) return;
+        if (ref) GameState.setReflection(ref);
+        const post = await ui.quiz("탐험 후 퀴즈", "처음에 풀었던 문제, 이번엔 어떨까?", sc.quiz as any, true);
+        if (!this.alive()) return;
+        GameState.setPost(post);
+        const d0 = GameState.data, total = sc.quiz.length;
+        const mins = Math.max(1, Math.round((Date.now() - d0.firstVisit) / 60000));
+        const wrongSum = Object.values(d0.wrong).reduce((a, b) => a + b, 0);
+        await ui.result(GameState.score(d0.pre), GameState.score(post)!, total, [
+            ["추리 문제 오답", `${wrongSum}번`],
+            ["함정 배지", `${d0.badges.length} / ${GameState.fakes.length}`],
+            ["교수님 포토카드", `${d0.profCards.length} / ${GameState.professors.length}`],
+            ["탐험 시간", `약 ${mins}분`],
+        ], sc.surveyUrl || undefined, GameState.summaryText());
+        if (!this.alive()) return;
+
         const first = GameState.addClue(floor.reward.id);
         Effects.burst(this.anchor, "#ffd34d", 160, 1.1);
         const badges = d.badges.length;
-        await ui.showCard({ ...floor.reward, keyword: "부엔 까미노!", text: `${floor.reward.text}\n\n🏅 함정 배지 ${badges}/${GameState.fakes.length} · 🃏 포토카드 ${d.profCards.length}/${GameState.professors.length}` },
+        const myWay = GameState.data.reflection ? `\n\n✍️ 나의 좋은 길: “${GameState.data.reflection}”` : "";
+        await ui.showCard({ ...floor.reward, keyword: "부엔 까미노!", text: `${floor.reward.text}${myWay}\n\n🏅 함정 배지 ${badges}/${GameState.fakes.length} · 🃏 포토카드 ${d.profCards.length}/${GameState.professors.length}` },
             first ? "탐험 완료!" : "탐험 완료 (이미 받은 카드)");
         if (!this.alive()) return;
+        const survey = GameState.scenario.surveyUrl;
         ui.actions([
+            ...(survey ? [{ label: "📝 설문", primary: true, onClick: () => { navigator.clipboard?.writeText(GameState.summaryText()).catch(() => { }); window.open(survey, "_blank", "noopener"); } }] : []),
             { label: "탐험 기록", onClick: () => ui.showMap(this.floorId) },
             { label: "처음부터 다시", onClick: () => { GameState.reset(); ui.refreshHeader(); this.game.goTo("1"); } },
         ]);
@@ -297,6 +334,12 @@ export class FloorRoute extends Behaviour {
             const f = document.createElement("div"); f.className = "hx-fact"; c.appendChild(f);
             f.innerHTML = `<b>💡 ${fake.fact.title}</b>`;
             f.appendChild(document.createTextNode(fake.fact.text));
+            const src = (fake.fact as any).source;
+            if (src) {
+                const sb = document.createElement("button"); sb.className = "hx-src"; sb.style.display = "inline-block"; sb.textContent = "📖 출처";
+                sb.onclick = (e) => { e.stopPropagation(); if (src.url) window.open(src.url, "_blank", "noopener"); };
+                sb.title = src.label; f.appendChild(document.createElement("br")); f.appendChild(sb);
+            }
         }, [{ label: "진짜 QR 찾으러 가기", primary: true }]);
         if (!this.alive()) return;
         this.game.exitXR();
@@ -305,20 +348,20 @@ export class FloorRoute extends Behaviour {
 
     // ---------------- 공통 ----------------
     /** 한 마스코트의 대사 (말하는 동안 멈추고 사용자 쪽을 봄) */
-    private async sayAs(m: MascotActor | undefined, speaker: string, lines: string[], color: string) {
+    private async sayAs(m: MascotActor | undefined, speaker: string, lines: string[], color: string, source?: any) {
         m?.talk(true);
-        await this.ui.say(speaker, lines, color);
+        await this.ui.say(speaker, lines, color, undefined, source);
         m?.talk(false);
     }
 
     /** "이름: 대사" 줄마다 그 마스코트가 말하는 동작 + 반짝 */
-    private async sayWithTalk(lines: string[], burst = false) {
+    private async sayWithTalk(lines: string[], burst = false, source?: any) {
         const byName = (line: string) => this.mascots.find(m => line.startsWith(m.mascotName + ":"));
         await this.ui.say("", lines, "#1b2a6b", i => {
             this.mascots.forEach(m => m.talk(false));
             const m = byName(lines[i]);
             if (m) { m.talk(true); if (burst) Effects.burst(m.gameObject, m.color, 40, 0.4); }
-        });
+        }, source);
         this.mascots.forEach(m => m.talk(false));
     }
 
