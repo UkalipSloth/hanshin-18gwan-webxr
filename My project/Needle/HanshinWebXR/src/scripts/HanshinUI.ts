@@ -759,17 +759,23 @@ export class HanshinUI {
     }
 
     // ---------- 이 탐험의 설계 (교수설계·AI 활용 공개) ----------
-    showDesign(d: { arcs: string[][]; gagne: string; ai: string }, goals: string[]) {
+    showDesign(d: { arcs: string[][]; gagne: string; ai: string; frame?: string; core?: string[][] }, goals: string[]) {
         this.modalEl.innerHTML = "";
         this.modalEl.style.display = "flex";
         const box = el("div", "hx-dsn", this.modalEl);
         el("h3", undefined, box, "이 탐험은 이렇게 설계됐어요");
         el("h4", undefined, box, "학습 목표");
         const ol = el("ol", "hx-goal", box); for (const g of goals) el("li", undefined, ol).textContent = g;
-        el("h4", undefined, box, "동기 설계 (Keller ARCS)");
+        if (d.frame) { el("h4", undefined, box, "설계 틀"); el("p", undefined, box).textContent = d.frame; }
+        if (d.core?.length) {
+            el("h4", undefined, box, "핵심 교수설계 원리");
+            const ct = el("table", undefined, box);
+            for (const [k, v] of d.core) { const tr = el("tr", undefined, ct); el("td", undefined, tr).textContent = k; el("td", undefined, tr).textContent = v; }
+        }
+        el("h4", undefined, box, "점검 도구 ① 동기 설계 (Keller ARCS)");
         const tb = el("table", undefined, box);
         for (const [k, v] of d.arcs) { const tr = el("tr", undefined, tb); el("td", undefined, tr).textContent = k; el("td", undefined, tr).textContent = v; }
-        el("h4", undefined, box, "수업 흐름 (Gagné 9가지 수업사태)");
+        el("h4", undefined, box, "점검 도구 ② 수업 흐름 (Gagné 9가지 수업사태)");
         el("p", undefined, box).textContent = d.gagne;
         el("h4", undefined, box, "생성형 AI 활용");
         el("p", undefined, box).textContent = d.ai;
