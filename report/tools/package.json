@@ -1,0 +1,9 @@
+{
+  "name": "hanshin-report-tools",
+  "private": true,
+  "type": "module",
+  "description": "보고서용 도식 렌더, 앱 화면 캡처, 웹 시연 녹화",
+  "dependencies": {
+    "puppeteer-core": "23.11.1"
+  }
+}

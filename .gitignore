@@ -26,8 +26,9 @@ My project/Needle/HanshinWebXR/dist/
 My project/Needle/HanshinWebXR/.needle/
 *.log
 
-# ---- 로컬 테스트용 QR (PC IP 주소가 들어 있음) ----
-QR/
+# ---- 로컬 테스트용 QR (PC IP 주소가 들어 있음) — 배포 주소용 QR만 저장소에 포함 ----
+QR/*
+!QR/ukalipsloth.github.io/
 
 # ---- 기타 ----
 .claude/
@@ -35,3 +36,9 @@ QR/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# ---- 보고서 도구 ----
+report/tools/.venv/
+report/tools/node_modules/
+report/tools/__pycache__/
+~$*.docx

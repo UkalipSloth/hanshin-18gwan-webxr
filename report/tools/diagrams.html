@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{word-break:keep-all;font-family:"Malgun Gothic","맑은 고딕",sans-serif;background:#fff;color:#222;padding:20px}
+.fig{width:1000px;background:#fff;padding:28px 30px;margin-bottom:40px;border:1px solid #fff}
+h2{font-size:26px;color:#3b3192;margin-bottom:6px;letter-spacing:-0.5px}
+.sub{font-size:15px;color:#666;margin-bottom:18px}
+.row{display:flex;align-items:stretch;gap:0}
+.box{border:2px solid #5b4fc4;border-radius:12px;padding:10px 12px;background:#f4f2ff;font-size:15px;line-height:1.45}
+.box b{display:block;font-size:17px;color:#3b3192;margin-bottom:4px}
+.arrow{display:flex;align-items:center;justify-content:center;font-size:26px;color:#5b4fc4;width:34px;flex:none}
+.dark{background:#3b3192;color:#fff;border-color:#3b3192}
+.dark b{color:#ffe27a}
+.gold{background:#fff6dc;border-color:#e0a420}
+.gold b{color:#9a6b00}
+.gray{background:#f3f3f3;border-color:#999}
+.gray b{color:#444}
+.red{background:#ffeef0;border-color:#d9475a}
+.red b{color:#b02a3d}
+.green{background:#eaf7ee;border-color:#2f9a57}
+.green b{color:#1f7a42}
+.kpi{display:flex;gap:10px;margin-top:16px}
+.kpi div{flex:1;text-align:center;border-radius:10px;background:#3b3192;color:#fff;padding:10px 4px;font-size:14px}
+.kpi div span{display:block;font-size:30px;font-weight:bold;color:#ffe27a}
+.small{font-size:13px;color:#555}
+.label{font-size:14px;font-weight:bold;color:#5b4fc4;margin:14px 0 6px}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t td{border:1px solid #c9c3f0;padding:6px 8px;vertical-align:top}
+table.t td.h{background:#5b4fc4;color:#fff;font-weight:bold;text-align:center;width:150px}
+</style></head><body>
+
+<!-- 1. 한눈에 보기 -->
+<div class="fig" id="overview">
+  <h2>한눈에 보기 — 「18관의 비밀을 찾아라」를 만든 과정</h2>
+  <div class="sub">교수설계 이론(GBL)을 바탕으로, 생성형 AI로 2D 마스코트를 3D로 바꾸고 리깅해, QR과 WebXR로 18관(장준하통일관)의 역사를 추리하며 탐험하는 교육용 게임</div>
+  <div class="row">
+    <div class="box" style="flex:1"><b>① 기획</b>박물관 WebXR<br>→ 학교 → 18관<br>→ 마스코트·카드<br>→ QR 힌트 트리<br><span class="small">지도교수 피드백 6회</span></div>
+    <div class="arrow">▶</div>
+    <div class="box" style="flex:1"><b>② 2D → 3D</b>Tripo AI로<br>마스코트 3종<br>유품 2종 생성<br><span class="small">실패작 30건 선별</span></div>
+    <div class="arrow">▶</div>
+    <div class="box" style="flex:1"><b>③ 리깅·동작</b>AI 보조 리깅<br>Mixamo 동작<br>리타겟팅 도구 제작<br><span class="small">동작 21개 공통 적용</span></div>
+    <div class="arrow">▶</div>
+    <div class="box" style="flex:1"><b>④ WebXR 구현</b>Unity 6 +<br>Needle Engine<br>씬 7개, 힌트 트리<br><span class="small">앱 설치 없는 웹 AR</span></div>
+    <div class="arrow">▶</div>
+    <div class="box" style="flex:1"><b>⑤ 실기기 검증</b>휴대폰 녹화 분석<br>문제 14건 도출<br>→ 일괄 개선<br><span class="small">형성평가</span></div>
+    <div class="arrow">▶</div>
+    <div class="box" style="flex:1"><b>⑥ 교수설계 보강·배포</b>학습 목표·사전/사후<br>성찰·출처<br>GitHub Pages 배포<br><span class="small">QR 11장</span></div>
+  </div>
+
+  <div class="label">핵심 설계 — "힌트가 나타난다" (스캐폴딩)</div>
+  <div class="row">
+    <div class="box dark" style="flex:1.2"><b>메인 힌트 (약)</b>교수님·수업명으로<br>다음 장소를 암시</div>
+    <div class="arrow">▶</div>
+    <div class="box gold" style="flex:1.2"><b>서브 힌트 A</b>강의실 번호<br>"18○○○" 읽는 법</div>
+    <div class="arrow">▶</div>
+    <div class="box gold" style="flex:1.2"><b>서브 힌트 B (강)</b>진짜 QR이 있는<br>위치 사진</div>
+    <div class="arrow">▶</div>
+    <div class="box green" style="flex:1"><b>정답 QR</b>다음 단계<br>스테이지 진입</div>
+  </div>
+  <div class="small" style="margin-top:6px">서브 힌트는 가짜 QR 속에 숨어 있음 → 함정 배지 · 10초 미니게임 · 18관 TMI 카드 ('꽝'을 도전으로 전환)</div>
+
+  <div class="label">교수설계 틀</div>
+  <table class="t">
+    <tr><td class="h">상위 틀</td><td>게임 기반 학습(GBL) — 탐험·추리·수집이라는 게임 활동이 곧 학습 활동</td></tr>
+    <tr><td class="h">핵심 원리</td><td>상황학습(현장 18관) · 스캐폴딩(단계적 힌트) · 멀티미디어 학습(화면 구성) · 자기결정성·경험학습(선택과 성찰)</td></tr>
+    <tr><td class="h">점검 도구</td><td>Gagné 9가지 수업사태(흐름) · Keller ARCS(동기) · Bloom(문항 수준)</td></tr>
+  </table>
+
+  <div class="kpi">
+    <div><span>5</span>스테이지</div>
+    <div><span>11</span>QR (진짜 5·가짜 6)</div>
+    <div><span>3</span>마스코트</div>
+    <div><span>21</span>Mixamo 동작</div>
+    <div><span>14</span>실기기 개선</div>
+    <div><span>3</span>학습 목표</div>
+  </div>
+</div>
+
+<!-- 2. 힌트 트리 -->
+<div class="fig" id="hinttree">
+  <h2>메인·서브 힌트 트리 (레벨 구조)</h2>
+  <div class="sub">메인 경로는 하나로 이어지고(1 → 5), 각 단계 옆에 서브 힌트가 숨은 가짜 QR 가지가 붙는다. 4단계(조커)는 가지 없음.</div>
+  <div style="display:flex;gap:10px;align-items:flex-start">
+    <div style="flex:1">
+      <div class="box dark" style="text-align:center"><b>1단계 · 18관 입구</b>한고미 · 유품 2종<br>단서 A「민주주의」</div>
+      <div class="small" style="text-align:center;margin:6px 0">가짜 QR 없음<br>(첫 단계는 규칙 익히기)</div>
+    </div>
+    <div class="arrow">▶</div>
+    <div style="flex:1">
+      <div class="box dark" style="text-align:center"><b>2단계 · 18207</b>한꾸 · 간판 2종<br>단서 B「기억」</div>
+      <div class="box red" style="margin-top:8px;font-size:13px"><b style="font-size:14px">가짜 QR 2a</b>서브 힌트 A: 강의실 번호</div>
+      <div class="box red" style="margin-top:6px;font-size:13px"><b style="font-size:14px">가짜 QR 2b</b>서브 힌트 B: 위치 사진</div>
+    </div>
+    <div class="arrow">▶</div>
+    <div style="flex:1">
+      <div class="box dark" style="text-align:center"><b>3단계 · 18314</b>쿠오 · 라운지·GPU<br>단서 C「좋은 길」</div>
+      <div class="box red" style="margin-top:8px;font-size:13px"><b style="font-size:14px">가짜 QR 3a</b>서브 힌트 A: 강의실 번호</div>
+      <div class="box red" style="margin-top:6px;font-size:13px"><b style="font-size:14px">가짜 QR 3b</b>서브 힌트 B: 위치 사진</div>
+    </div>
+    <div class="arrow">▶</div>
+    <div style="flex:1">
+      <div class="box gold" style="text-align:center"><b>4단계 · 18414</b>조커 스테이지<br>교수님 포토카드<br>짝 맞추기 4쌍</div>
+      <div class="small" style="text-align:center;margin:6px 0">가짜 QR 없음<br>(메인 힌트만)</div>
+    </div>
+    <div class="arrow">▶</div>
+    <div style="flex:1">
+      <div class="box green" style="text-align:center"><b>5단계 · 18308</b>마스코트 3종 집결<br>최종 추리 · 사후 퀴즈<br>성찰 · 탐험가 카드</div>
+      <div class="box red" style="margin-top:8px;font-size:13px"><b style="font-size:14px">가짜 QR 5a</b>서브 힌트 A: 강의실 번호</div>
+      <div class="box red" style="margin-top:6px;font-size:13px"><b style="font-size:14px">가짜 QR 5b</b>서브 힌트 B: 위치 사진</div>
+    </div>
+  </div>
+  <div class="label">가짜 QR 안에서 일어나는 일</div>
+  <div class="row">
+    <div class="box red" style="flex:1"><b>놀리기</b>마스코트가 "속았지?"</div>
+    <div class="arrow">▶</div>
+    <div class="box gold" style="flex:1"><b>함정 배지</b>6종 중 1개 획득</div>
+    <div class="arrow">▶</div>
+    <div class="box" style="flex:1"><b>10초 미니게임</b>5번 터치 도전</div>
+    <div class="arrow">▶</div>
+    <div class="box green" style="flex:1"><b>서브 힌트 공개</b>+ 18관 TMI 카드(출처)</div>
+  </div>
+</div>
+
+<!-- 3. 기획 변천 -->
+<div class="fig" id="evolution">
+  <h2>기획의 변천 — 지도교수 피드백과 전환</h2>
+  <div class="sub">기술을 어떻게 쓸지보다 "이용자가 다음 장소로 이동할 이유"를 찾아가는 과정</div>
+  <div class="label" style="margin-top:0">중간보고 이전 (1~8주) — 무엇을, 어디서</div>
+  <div class="row">
+    <div class="box gray" style="flex:1"><b>초기 기획</b>박물관·미술관<br>역사 WebXR 체험</div>
+    <div class="arrow">▶</div>
+    <div class="box" style="flex:1"><b>1차 피드백 (3주)</b>"사람들이 재밌게<br>즐길까?"<br>→ 학교 기반으로</div>
+    <div class="arrow">▶</div>
+    <div class="box" style="flex:1"><b>2차 피드백 (4주)</b>범위 축소<br>한신대학교 → 18관<br>(장준하통일관)</div>
+    <div class="arrow">▶</div>
+    <div class="box" style="flex:1"><b>3차 피드백 (5주)</b>마스코트 찾기<br>카드 수집<br>교수님 카드</div>
+  </div>
+  <div class="label">중간보고 이후 (9~13주) — 어떻게, 왜</div>
+  <div class="row">
+    <div class="box" style="flex:1"><b>4차 피드백 (10.30.)</b>교수학습이론 바탕<br>Tripo AI 확정<br>Mixamo 리깅</div>
+    <div class="arrow">▶</div>
+    <div class="box" style="flex:1"><b>5차 피드백 (11.13.)</b>QR 1이 QR 2 위치를<br>가짜 QR로 '꽝'<br>트리(브렌치) 구조</div>
+    <div class="arrow">▶</div>
+    <div class="box dark" style="flex:1"><b>6차 피드백 (11.24.)</b>교수설계(GBL)에 초점<br>"힌트가 나타난다"<br>2D→3D + 리깅</div>
+  </div>
+  <div class="label">기획 → 구현에서의 결정</div>
+  <table class="t">
+    <tr><td class="h">재미 요소</td><td>마스코트 찾기·카드 도감 → 숨은 QR 추리 + 단서 카드·포토카드·함정 배지</td></tr>
+    <tr><td class="h">구조</td><td>마스코트별 3갈래 분기 → 메인 경로 1개 + 서브 힌트 가지(가짜 QR 6장), 단일 수렴 엔딩</td></tr>
+    <tr><td class="h">상태 저장</td><td>DB 설계(규모 과다) → 브라우저 저장소 + 짐작할 수 없는 QR 코드값</td></tr>
+    <tr><td class="h">범위 조정</td><td>실시간 협동 미션 제외 → 핵심 체험(QR 진입 → 미션 → 수집 → 완료)을 먼저 완성</td></tr>
+  </table>
+</div>
+
+<!-- 4. 2D→3D 파이프라인 -->
+<div class="fig" id="pipeline">
+  <h2>2D → 3D → 리깅 → 동작 파이프라인</h2>
+  <div class="sub">생성형 AI는 초안을 만들고, 사람은 형태·비율·용량을 기준으로 선별·보완한다.</div>
+  <div class="row">
+    <div class="box" style="flex:1"><b>1. 참고 자료</b>마스코트 일러스트<br>실물 후면 사진<br>유품 사진</div>
+    <div class="arrow">▶</div>
+    <div class="box" style="flex:1"><b>2. 이미지 정리</b>정면·측면·후면<br>다각도 시트<br>T자 자세</div>
+    <div class="arrow">▶</div>
+    <div class="box dark" style="flex:1"><b>3. Tripo AI</b>이미지 → 3D 메시<br>텍스처 생성</div>
+    <div class="arrow">▶</div>
+    <div class="box red" style="flex:1"><b>4. 검토·선별</b>형태·비율·텍스처<br>파일 용량<br><span class="small">실패작 30건</span></div>
+  </div>
+  <div style="height:14px"></div>
+  <div class="row">
+    <div class="box" style="flex:1"><b>5. 리깅</b>AI 보조 리깅(Blender)<br>뼈 23~25개<br>한꾸 v0→v4 반복</div>
+    <div class="arrow">▶</div>
+    <div class="box" style="flex:1"><b>6. 리타겟팅</b>뼈 이름 정규화<br>뼈 방향 맞추기<br>(T자·A자 차이)</div>
+    <div class="arrow">▶</div>
+    <div class="box dark" style="flex:1"><b>7. 동작 21개</b>춤 3 · 재미 10<br>이동 3 · 이벤트 2<br>대기·말하기·인사 3</div>
+    <div class="arrow">▶</div>
+    <div class="box green" style="flex:1"><b>8. 동작 시스템</b>돌아다니기·충돌 회피<br>이벤트 시 자연스러운<br>동작 전환</div>
+  </div>
+</div>
+
+<!-- 5. 시스템 구조 -->
+<div class="fig" id="system">
+  <h2>시스템 구조 — DB 없이 동작하는 WebXR</h2>
+  <div class="sub">QR 하나가 장면 하나를 부르고, 진행 상태는 학습자의 휴대폰에만 남는다.</div>
+  <div class="row">
+    <div class="box gold" style="flex:1"><b>현장 QR 11장</b>진짜 5 · 가짜 6<br>짐작할 수 없는<br>6자리 코드값</div>
+    <div class="arrow">▶</div>
+    <div class="box" style="flex:1"><b>휴대폰 기본 카메라</b>→ 웹 브라우저<br>(앱 설치 없음)<br><span class="small">앱 안 브라우저 감지·안내</span></div>
+    <div class="arrow">▶</div>
+    <div class="box dark" style="flex:1.2"><b>GitHub Pages (https)</b>Needle Engine 웹 빌드<br>씬 7개 · 시나리오 데이터<br><span class="small" style="color:#ddd">Production 압축</span></div>
+  </div>
+  <div style="height:14px"></div>
+  <div class="row">
+    <div class="box" style="flex:1"><b>Unity 6 (제작)</b>씬 자동 생성 도구<br>마스코트·유품·소품<br>콜라이더·애니메이터</div>
+    <div class="arrow">▶</div>
+    <div class="box" style="flex:1"><b>TypeScript (게임 로직)</b>단계 흐름 · 힌트 트리<br>퀴즈 · 수집 · UI<br>마스코트 동작 제어</div>
+    <div class="arrow">▶</div>
+    <div class="box green" style="flex:1"><b>기기별 체험</b>Android Chrome: AR 배치<br>iPhone: 3D 화면<br>(같은 학습 흐름)</div>
+    <div class="arrow">▶</div>
+    <div class="box gray" style="flex:1"><b>브라우저 저장소</b>단서·배지·퀴즈 기록<br>결과 요약 복사<br>→ 설문 제출</div>
+  </div>
+</div>
+
+<!-- 6. 연구 절차 / ADDIE -->
+<div class="fig" id="procedure">
+  <h2>개발 절차 (ADDIE)</h2>
+  <div class="sub">분석 → 설계 → 개발 → 실행 → 평가, 평가 결과는 다시 설계·개발로 되돌아간다.</div>
+  <div class="row">
+    <div class="box" style="flex:1"><b>분석</b>학습자: 신입생<br>환경: 18관·스마트폰<br>문제: 일방향 안내</div>
+    <div class="arrow">▶</div>
+    <div class="box" style="flex:1"><b>설계</b>학습 목표 3개<br>GBL·상황학습·스캐폴딩<br>힌트 트리·평가 설계</div>
+    <div class="arrow">▶</div>
+    <div class="box" style="flex:1"><b>개발</b>2D→3D·리깅<br>시나리오·출처<br>WebXR 구현</div>
+    <div class="arrow">▶</div>
+    <div class="box" style="flex:1"><b>실행</b>GitHub Pages 배포<br>QR 11장 부착<br>현장 운영</div>
+    <div class="arrow">▶</div>
+    <div class="box dark" style="flex:1"><b>평가</b>형성: 실기기 녹화 분석<br>총괄: 사전·사후 퀴즈<br>IMMS·SUS 설문</div>
+  </div>
+  <div style="text-align:center;color:#5b4fc4;font-size:16px;margin-top:10px">◀────────── 개선 순환: 평가 결과를 힌트 강도·시나리오·화면 구성에 반영 ──────────</div>
+</div>
+
+</body></html>
