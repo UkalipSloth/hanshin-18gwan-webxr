@@ -275,7 +275,22 @@ class Doc:
         """paths: 한 장 또는 여러 장(가로 배치). width_cm: 각 이미지 폭. sub: 각 이미지 아래 작은 설명."""
         if isinstance(paths, str):
             paths = [paths]
-        if len(paths) == 1:
+        if paths and isinstance(paths[0], (list, tuple)):
+            # 여러 줄 배치: [[a, b], [c, d]] — sub도 같은 모양
+            t = self.d.add_table(rows=len(paths) * (2 if sub else 1), cols=max(len(r) for r in paths))
+            t.alignment = WD_TABLE_ALIGNMENT.CENTER
+            for i, row in enumerate(paths):
+                for j, path in enumerate(row):
+                    r0 = i * (2 if sub else 1)
+                    cp = t.cell(r0, j).paragraphs[0]
+                    cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    cp.paragraph_format.first_line_indent = Pt(0)
+                    cp.paragraph_format.line_spacing = 1.0
+                    cp.add_run().add_picture(path, width=Cm(width_cm))
+                    if sub:
+                        self._cell_text(t.cell(r0 + 1, j), sub[i][j], align="center", size=NOTE_PT)
+            paths = [x for r in paths for x in r]
+        elif len(paths) == 1:
             p = self.d.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.first_line_indent = Pt(0)
@@ -300,7 +315,8 @@ class Doc:
         self.d.add_paragraph(label, style=self.cap_fig)
         if self.paper:
             joined = " ".join(paths).replace("\\", "/")
-            if "plan_slides" in joined: src = "자료: 박주호, 초기 기획안(2026.9.)"
+            if "/site/" in joined: src = "자료: 연구팀 18관 현장 촬영(QR 부착 전)"
+            elif "plan_slides" in joined: src = "자료: 박주호, 초기 기획안(2026.9.)"
             elif "/video/" in joined and "/app/" in joined: src = "자료: 앱 화면 캡처(2026.11.28.) 및 실기기 녹화 화면(2026.11.14.)"
             elif "/video/" in joined: src = "자료: 실기기 녹화 화면(2026.11.14.)"
             elif "/app/" in joined and "/assets/" in joined: src = "자료: 연구팀 제작 기록 및 앱 화면 캡처"
