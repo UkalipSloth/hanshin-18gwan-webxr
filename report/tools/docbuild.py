@@ -73,6 +73,18 @@ class Doc:
             rpd = dd.find(qn("w:rPrDefault"))
             if rpd is not None and rpd.find(qn("w:rPr")) is not None:
                 _font(rpd.find(qn("w:rPr")))
+            # 한글과 같게: 한글↔영문·숫자 사이에 Word가 자동으로 넣는 간격을 끔 ("2026 학년도" → "2026학년도")
+            ppd = dd.find(qn("w:pPrDefault"))
+            if ppd is None:
+                ppd = OxmlElement("w:pPrDefault"); dd.append(ppd)
+            ppr = ppd.find(qn("w:pPr"))
+            if ppr is None:
+                ppr = OxmlElement("w:pPr"); ppd.append(ppr)
+            for tag in ("w:autoSpaceDE", "w:autoSpaceDN"):
+                e = ppr.find(qn(tag))
+                if e is None:
+                    e = OxmlElement(tag); ppr.append(e)
+                e.set(qn("w:val"), "0")
         _set_style(st["Normal"], BODY_PT, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent=INDENT)
         _set_style(st["Heading 1"], H1_PT, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT, indent=Pt(0), before=6, after=10, keep_next=True)
         _set_style(st["Heading 2"], H2_PT, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT, indent=Pt(0), before=10, after=4, keep_next=True)
@@ -109,9 +121,11 @@ class Doc:
     @staticmethod
     def _page(s):
         s.page_width, s.page_height = Mm(210), Mm(297)
-        s.top_margin, s.bottom_margin = Mm(20), Mm(15)
+        # 양식(한글)의 위 20·아래 15·좌우 25·머리말 15·꼬리말 15mm를 Word로 옮긴 값.
+        # 한글은 '위 여백 → 머리말 → 본문' 순이라 본문이 위에서 35mm, 아래에서 30mm에서 시작·끝난다.
+        s.top_margin, s.bottom_margin = Mm(35), Mm(30)
         s.left_margin, s.right_margin = Mm(25), Mm(25)
-        s.header_distance, s.footer_distance = Mm(15), Mm(15)
+        s.header_distance, s.footer_distance = Mm(20), Mm(15)
 
     # ---------- 인라인 서식: **굵게** ----------
     def _runs(self, p, text, size=None, bold=None):
