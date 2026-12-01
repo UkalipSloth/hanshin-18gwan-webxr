@@ -56,8 +56,10 @@ def _set_style(style, size, bold=False, align=None, indent=None, before=0, after
 
 
 class Doc:
-    def __init__(self, simple_caption=False):
+    def __init__(self, simple_caption=False, paper_style=False):
         self.simple = simple_caption  # 소논문: <표 1>, <그림 1> 연속 번호
+        # 보고서(논문 흐름 참고): 표·그림 제목을 작게(10pt), 표 아래·그림 아래에 '자료:' 줄을 작게(9pt)
+        self.paper = paper_style
         self.d = Document()
         self.chapter = 0
         self.fig_n = 0
@@ -77,8 +79,11 @@ class Doc:
         _set_style(st["Heading 3"], H3_PT, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT, indent=Pt(0), before=6, after=2, keep_next=True)
         for name in ("Heading 1", "Heading 2", "Heading 3"):
             st[name].element.get_or_add_rPr()
-        self.cap_tab = self._new_style("표제목", TABLE_PT, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, before=8, after=4, keep_next=True)
-        self.cap_fig = self._new_style("그림제목", TABLE_PT, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, before=2, after=10)
+        cap_pt = NOTE_PT if paper_style else TABLE_PT
+        self.cap_tab = self._new_style("표제목", cap_pt, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, before=8, after=3, keep_next=True)
+        self.cap_fig = self._new_style("그림제목", cap_pt, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, before=2, after=2 if paper_style else 10, keep_next=paper_style)
+        self.src = self._new_style("자료", 9, align=WD_ALIGN_PARAGRAPH.LEFT, after=8, line=1.2)
+        self.src.font.color.rgb = RGBColor(0x55, 0x55, 0x55)
         self.toc_title = self._new_style("목차제목", H1_PT, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, before=6, after=10)
         self.cell = self._new_style("표본문", TABLE_PT, align=WD_ALIGN_PARAGRAPH.LEFT, line=1.3)
         self.note = self._new_style("주석", NOTE_PT, align=WD_ALIGN_PARAGRAPH.LEFT, line=1.3)
@@ -238,8 +243,10 @@ class Doc:
             th = OxmlElement("w:tblHeader")
             th.set(qn("w:val"), "true")
             trPr.append(th)
+        if self.paper and not source:
+            source = "자료: 연구팀 작성"
         if source:
-            p = self.d.add_paragraph(style=self.note)
+            p = self.d.add_paragraph(style=self.src if self.paper else self.note)
             p.add_run(source)
         else:
             sp = self.d.add_paragraph()
@@ -291,6 +298,17 @@ class Doc:
         label = ("<그림 %d> %s" % (self.fig_n, title)) if self.simple else ("[그림 %s-%d] %s" % (self.chapter, self.fig_n, title))
         self.figs.append(label)
         self.d.add_paragraph(label, style=self.cap_fig)
+        if self.paper:
+            joined = " ".join(paths).replace("\\", "/")
+            if "plan_slides" in joined: src = "자료: 박주호, 초기 기획안(2026.9.)"
+            elif "/video/" in joined and "/app/" in joined: src = "자료: 앱 화면 캡처(2026.11.28.) 및 실기기 녹화 화면(2026.11.14.)"
+            elif "/video/" in joined: src = "자료: 실기기 녹화 화면(2026.11.14.)"
+            elif "/app/" in joined and "/assets/" in joined: src = "자료: 연구팀 제작 기록 및 앱 화면 캡처"
+            elif "/app/" in joined: src = "자료: 앱 화면 캡처(연구팀, 2026.11.28.~12.1.)"
+            elif "/assets/" in joined: src = "자료: 연구팀 3D 에셋 제작 기록(2026.10.~11.)"
+            else: src = "자료: 연구팀 작성"
+            sp = self.d.add_paragraph(src, style=self.src)
+            sp.alignment = WD_ALIGN_PARAGRAPH.CENTER
         return label
 
     # ---------- 필드 ----------
