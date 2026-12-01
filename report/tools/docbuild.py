@@ -309,13 +309,25 @@ class Doc:
                 cp.add_run().add_picture(path, width=Cm(width_cm))
                 if sub:
                     self._cell_text(t.cell(1, j), sub[j], align="center", size=NOTE_PT)
+        # 그림 표: 줄이 쪽에서 나뉘지 않고, 그림·설명·제목이 한 쪽에 붙어 있게
+        tbl = self.d.tables[-1] if (len(paths) > 1) else None
+        if tbl is not None:
+            for row in tbl.rows:
+                trPr = row._tr.get_or_add_trPr()
+                if trPr.find(qn("w:cantSplit")) is None:
+                    trPr.append(OxmlElement("w:cantSplit"))
+                for c in row.cells:
+                    for cp in c.paragraphs:
+                        cp.paragraph_format.keep_with_next = True
         self.fig_n += 1
         label = ("<그림 %d> %s" % (self.fig_n, title)) if self.simple else ("[그림 %s-%d] %s" % (self.chapter, self.fig_n, title))
         self.figs.append(label)
         self.d.add_paragraph(label, style=self.cap_fig)
         if self.paper:
             joined = " ".join(paths).replace("\\", "/")
-            if "/site/" in joined: src = "자료: 연구팀 18관 현장 촬영(QR 부착 전)"
+            if "QR계획" in joined: src = "자료: 연구팀 18관 현장 촬영(QR 부착 전) 및 인쇄용 QR 합성(부착 계획)"
+            elif "/site/" in joined: src = "자료: 연구팀 18관 현장 촬영(QR 부착 전)"
+            elif "/midpd/" in joined: src = "자료: 2026-1학기 PD학기제(중기) 최종보고서"
             elif "plan_slides" in joined: src = "자료: 박주호, 초기 기획안(2026.9.)"
             elif "/video/" in joined and "/app/" in joined: src = "자료: 앱 화면 캡처(2026.11.28.) 및 실기기 녹화 화면(2026.11.14.)"
             elif "/video/" in joined: src = "자료: 실기기 녹화 화면(2026.11.14.)"
@@ -349,8 +361,9 @@ class Doc:
         q.paragraph_format.first_line_indent = Pt(0)
         self._field(q, instr, "(Word에서 열면 자동으로 채워집니다)")
 
-    def new_section(self, restart_at=None, page_numbers=True, fmt="decimal"):
-        s = self.d.add_section(WD_SECTION.NEW_PAGE)
+    def new_section(self, restart_at=None, page_numbers=True, fmt="decimal", use_first=False):
+        # use_first: 새 구역을 만들지 않고 첫 구역에 쪽번호 설정(본문만 따로 만들 때)
+        s = self.d.sections[0] if use_first else self.d.add_section(WD_SECTION.NEW_PAGE)
         self._page(s)
         s.footer.is_linked_to_previous = False
         s.header.is_linked_to_previous = False

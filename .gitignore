@@ -42,3 +42,4 @@ report/tools/.venv/
 report/tools/node_modules/
 report/tools/__pycache__/
 ~$*.docx
+report/tools/build/
