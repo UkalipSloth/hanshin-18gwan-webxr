@@ -238,7 +238,7 @@ T([["영역", "문항(5점 척도)"],
 H2("부록 3. 결과물")
 B("WebXR 콘텐츠: https://ukalipsloth.github.io/hanshin-18gwan-xr/")
 B("소스 코드(에셋 제외): https://github.com/UkalipSloth/hanshin-18gwan-webxr-code")
-B("웹 시연 영상(3분 22초): 18관의비밀_웹시연_v6.1.mp4 (별첨), 현장 AR 시연 영상: [기입]")
+B("웹 시연 영상(3분 53초, v6.2): 18관의비밀_웹시연_v6.2_1201.mp4 (별첨), 현장 AR 시연 영상: [기입]")
 
 D.save(OUT)
 print("figs", len(D.figs), "tabs", len(D.tabs))
