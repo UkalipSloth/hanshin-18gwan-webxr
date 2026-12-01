@@ -1,0 +1,203 @@
+<!DOCTYPE html><html lang='ko'><head><meta charset='utf-8'><style>body{font-family:'Malgun Gothic',sans-serif;font-size:11.5pt;line-height:1.55;margin:18mm 16mm;color:#1d1d3a}
+h1{font-size:18pt;color:#1b2a6b;margin:0 0 6px}h2{font-size:13.5pt;color:#1b2a6b;border-bottom:2px solid #c9c3f0;padding-bottom:3px;margin-top:18px}
+h3{font-size:12pt;color:#5b4fc4}table{border-collapse:collapse;width:100%;margin:6px 0;font-size:10.5pt}
+td,th{border:1px solid #c9c3f0;padding:5px 7px;vertical-align:top}th{background:#eef0ff}blockquote{margin:6px 0;padding:6px 10px;background:#f6f6fd;border-left:4px solid #5b4fc4;font-size:10.5pt}
+h2{page-break-after:avoid}table{page-break-inside:auto}tr{page-break-inside:avoid} ul,ol{margin:4px 0 8px;padding-left:22px} li{margin:2px 0}</style></head><body><h1>교수님 피드백 면담 목차 (14주차)</h1>
+<blockquote>
+<p>과제: 교수설계 이론과 생성형 AI를 활용한 WebXR 역사 교육 콘텐츠 개발<br />
+참석: 임익수 교수님, 정지원(팀장), 박주호<br />
+준비물<br />
+- 시연용 휴대폰 (Android Chrome, 충전)<br />
+- <code>시연용_QR_한장.pdf</code> (인쇄)<br />
+- 보고서 초안 3종 PDF<br />
+- 웹 시연 영상 (현장 접속이 안 될 때 백업용)</p>
+</blockquote>
+<hr />
+<h2>1. 지난 면담(11.24., 6차) 이후 한 일 — 3분</h2>
+<table>
+<thead>
+<tr>
+<th>6차 피드백</th>
+<th>반영 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>교수설계 이론에 초점</td>
+<td>GBL을 상위 틀로 정리했습니다. 그 아래에 중간보고서 이론(상황학습·스캐폴딩·멀티미디어·자기결정성·경험학습)을 핵심 원리로, Gagné·ARCS·Bloom을 점검 도구로 두었습니다. 앱의 '이 탐험의 설계' 화면과 문서 3종을 같은 구조로 맞췄습니다.</td>
+</tr>
+<tr>
+<td>핵심은 '힌트가 나타난다'</td>
+<td>메인 힌트 → 서브 힌트 A(강의실 번호) → 서브 힌트 B(위치 사진)의 힌트 트리를 만들었습니다. 힌트는 페이드와 타이핑 연출로 나타납니다.</td>
+</tr>
+<tr>
+<td>2D→3D 변환 + 리깅</td>
+<td>마스코트 3종과 유품 2종을 3D로 만들었습니다. 한꾸는 시안과 대조하며 v0→v4로 다섯 번 반복했습니다. Mixamo 동작 21개를 리타겟팅 도구로 세 캐릭터에 공통 적용했습니다.</td>
+</tr>
+<tr>
+<td>못한 것(DB·레벨 설계)은 후속 과제로</td>
+<td>보고서 Ⅵ-4에 한계와 후속 과제(사용자 정보 기반 상태 저장, 난이도 곡선)로 적었습니다.</td>
+</tr>
+<tr>
+<td>실패 경험도 넣을 것</td>
+<td>실패와 전환 20건을 기록했습니다(보고서 표 6-4, <code>docs/실패와_전환_기록.md</code>).</td>
+</tr>
+</tbody>
+</table>
+<p>이번 주에 추가한 것(v6.2, 12.1.)도 있습니다.</p>
+<ul>
+<li>유품 자세히 보기: 유품을 누르면 화면 가운데로 확대·회전하고, 드래그로 돌려 볼 수 있습니다.</li>
+<li>카드 공개 연출, 카드북, 숨은 이스터에그, 콤보 연출</li>
+<li>완주 쿠폰(시연용)</li>
+<li>'이미 완료' 문제 수정: 이어서 할지, 새로 시작할지 고르게 했습니다.</li>
+</ul>
+<h2>2. 시연 — 7분 (<code>시연용_QR_한장.pdf</code>의 ①~⑤ 순서)</h2>
+<table>
+<thead>
+<tr>
+<th>순서</th>
+<th>QR</th>
+<th>보여 드릴 것</th>
+<th>교수설계 포인트</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①</td>
+<td>1단계 (1)</td>
+<td>학습 목표 → 사전 퀴즈 → 유품 자세히 보기 → 오답 힌트 → 단서 카드 공개 → 메인 힌트</td>
+<td>목표 제시, 선수 학습 확인, 스캐폴딩, 피드백</td>
+</tr>
+<tr>
+<td>②</td>
+<td>가짜 QR (2a)</td>
+<td>놀리기 → 함정 배지 → 10초 미니게임 → 서브 힌트(강의실 번호)</td>
+<td>'꽝'을 도전으로 바꾸기, 약한 힌트에서 강한 힌트로</td>
+</tr>
+<tr>
+<td>③</td>
+<td>2단계 (2)</td>
+<td>옛 간판·새 간판 → 건물 이름의 변화 추리</td>
+<td>상황학습 (현장의 실제 대상)</td>
+</tr>
+<tr>
+<td>④</td>
+<td>4단계 (4)</td>
+<td>교수님 이름 카드 짝 맞추기 → 카드 공개</td>
+<td>관련성 (우리 학교 교수님·수업)</td>
+</tr>
+<tr>
+<td>⑤</td>
+<td>5단계 (5)</td>
+<td>마스코트 3종 집결 → 최종 추리 → 성찰 → 사후 퀴즈 → 결과 비교 → 탐험가 카드 → 완주 쿠폰</td>
+<td>평가, 전이, 만족감</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>시간이 남으면 보여 드릴 것: 카드북(🃏), 이스터에그(마스코트 5번 누르기), '이 탐험의 설계' 화면</li>
+</ul>
+<h2>3. 보고서 초안 3종 — 5분</h2>
+<table>
+<thead>
+<tr>
+<th>문서</th>
+<th>쪽수</th>
+<th>구성</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>최종보고서</td>
+<td>56</td>
+<td>중간보고서의 예상 목차 Ⅰ~Ⅵ를 그대로 씀 + 참고문헌 + 부록 7개</td>
+</tr>
+<tr>
+<td>소논문</td>
+<td>26</td>
+<td>개발 연구 체제. 논문 요약 → Ⅰ~Ⅵ → 참고문헌 → Abstract → 부록</td>
+</tr>
+<tr>
+<td>교수설계 기획서</td>
+<td>23</td>
+<td>날짜별 기획 변천(v0~v7) + 최종안 ADDIE 요약</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>목차에서 바꾼 곳은 두 곳뿐이고, 본문에 이유를 적었습니다.</li>
+<li>Ⅲ-4: 「카드 도감」 → 「단계적 힌트와 수집을 통한 학습 지원」</li>
+<li>Ⅳ-1-1: 「리깅과 애니메이션」 추가</li>
+<li>앞쪽에 '과제 한눈에 보기' 도식이 있고, Ⅱ-1에 박주호 초기 기획안을 한 쪽에 두 장씩 크게 넣었습니다(1차 지도 사항).</li>
+<li>v6.2 기능은 아직 보고서에 반영하지 않았습니다. 오늘 피드백을 받은 뒤 반영하겠습니다.</li>
+</ul>
+<h2>4. 여쭤볼 것 — 5분</h2>
+<ol>
+<li><strong>목차 변경 두 곳</strong>(Ⅲ-4, Ⅳ-1-1)을 이대로 둬도 될까요?</li>
+<li><strong>분량과 문장</strong>: 최종보고서가 56쪽입니다. 더 줄이거나 함축해야 할 부분이 있을까요?</li>
+<li><strong>역할 서술</strong>: 중간보고서와 달라진 역할을 "9~10주차 기획 재검토 때 조정"으로 적었습니다. 괜찮을까요?</li>
+<li><strong>완주 쿠폰</strong>: 실제 상품 없이 '운영할 때는 이렇게 하겠다'를 보여 주는 시연용 화면으로 두었습니다. 이 방식이 괜찮을까요?</li>
+<li><strong>교수님 포토카드</strong>: 공개 웹과 GitHub에 올라가는 콘텐츠라 사진 대신 이름 카드로 표시했고, 보고서에 그 이유를 적었습니다.</li>
+<li><strong>소논문</strong>: 제목과 선행연구 5편이 적절할까요?</li>
+<li><strong>제출 일정</strong>: 이룸시스템 제출 기간은 12.8.~12.14.입니다. 지도교수 총평(500자 내외)과 서명이 없으면 반려되는데, 언제 받으면 될까요?</li>
+<li><strong>회의결과보고서([서식 3])</strong>: 장기 팀은 회의비를 두 번 지원받을 수 있습니다. 오늘 면담을 회의로 기록해도 될까요? 회의 사진과 참석자 전원 서명이 필요합니다.</li>
+</ol>
+<h2>5. 남은 일정 — 2분</h2>
+<table>
+<thead>
+<tr>
+<th>시기</th>
+<th>할 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>14주차 (12.1.~12.7.)</td>
+<td>QR 11장 부착, 위치 사진, 현장 시험, 파일럿 테스트(설문 안내·동의 포함), 현장 AR 시연 영상</td>
+</tr>
+<tr>
+<td>14~15주차</td>
+<td>오늘 피드백과 v6.2 기능을 보고서에 반영, [기입] 자리 채우기, HWP로 옮기기</td>
+</tr>
+<tr>
+<td>15주차 (12.8.~12.14.)</td>
+<td>지도교수 총평·서명 → 이룸시스템 제출, 이수구분 변경 신청서(각자)</td>
+</tr>
+<tr>
+<td>12.15.~12.23.</td>
+<td>만족도 조사 (각자)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>면담 메모 (받은 피드백을 적는 칸)</h3>
+<table>
+<thead>
+<tr>
+<th>번호</th>
+<th>피드백 내용</th>
+<th>반영할 곳</th>
+<th>기한</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></body></html>
