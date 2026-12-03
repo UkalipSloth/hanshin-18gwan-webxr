@@ -12,7 +12,8 @@
 사용: python hwpx_build.py <양식.hwpx> <원고.docx> <출력.hwpx> [쪽번호.json]
   쪽번호.json: {"목차 항목 제목": 쪽} — 한글에서 실제로 나뉜 쪽으로 목차 쪽번호를 바꿀 때(hwpx_pages.py가 만든다)
 """
-import copy, io, json, os, re, sys, zipfile
+import copy
+import unicodedata, io, json, os, re, sys, zipfile
 from lxml import etree
 from PIL import Image
 import docx, docx.table, docx.text.paragraph
@@ -29,6 +30,7 @@ def H_(t): return "{%s}%s" % (HH, t)
 def C_(t): return "{%s}%s" % (HC, t)
 
 TEXT_W = 45356            # 본문 폭(HWPUNIT) = 210mm - 좌우 25mm
+TOC_HANG_PT = 24.0        # 목차 긴 항목의 둘째 줄 내어쓰기
 EMU_PER_HU = 127          # 914400 EMU/inch ÷ 7200 HWPUNIT/inch
 TWIP_HU = 5               # 1 twip = 1/1440 inch = 5 HWPUNIT
 
@@ -126,8 +128,8 @@ class Header:
         self.cp_cache[key] = cid
         return cid
 
-    def para(self, align="JUSTIFY", intent=0.0, left=0.0, prev=0.0, nxt=0.0, line=160, keep=False, tab=False):
-        key = (align, intent, left, prev, nxt, line, keep, tab)
+    def para(self, align="JUSTIFY", intent=0.0, left=0.0, prev=0.0, nxt=0.0, line=160, keep=False, tab=False, right=0.0):
+        key = (align, intent, left, prev, nxt, line, keep, tab, right)
         if key in self.pp_cache:
             return self.pp_cache[key]
         e = copy.deepcopy(self.pp_base)
@@ -140,7 +142,7 @@ class Header:
         bs.set("breakNonLatinWord", "KEEP_WORD")
         m = e.find("hh:margin", NS)
         # 문단 여백은 pt × 200 (한글이 Word 문서를 열어 바꾼 값과 같은 단위)
-        for tag, v in (("intent", intent), ("left", left), ("prev", prev), ("next", nxt)):
+        for tag, v in (("intent", intent), ("left", left), ("right", right), ("prev", prev), ("next", nxt)):
             m.find("hc:" + tag, NS).set("value", str(int(round(v * 200))))
         e.find("hh:lineSpacing", NS).set("value", str(int(line)))
         self.pps.append(e)
@@ -250,9 +252,10 @@ class Builder:
         keep = bool(eff_pf(p, "keep_with_next"))
         sname = p.style.name if p.style is not None else ""
         tab = sname.lower().startswith("toc")
-        if intent < 0:  # 내어쓰기(글머리): 한글은 왼쪽 여백 + 음수 들여쓰기
-            pass
-        return self.h.para(align, intent, left, prev, nxt, line, keep and not in_cell, tab)
+        right = 0.0
+        if tab:   # 목차의 긴 항목은 둘째 줄을 내어 쓴다
+            left, intent = left + TOC_HANG_PT, intent - TOC_HANG_PT
+        return self.h.para(align, intent, left, prev, nxt, line, keep and not in_cell, tab, right)
 
     def runs(self, p, hp_p):
         """문단의 글자·탭·그림을 hp:run으로. 필드 명령(instrText)은 건너뛰고 결과 글자만 쓴다."""
@@ -277,6 +280,7 @@ class Builder:
         sname = p.style.name.lower() if p.style is not None else ""
         if sname.startswith("toc") and self.toc_pages is not None:
             out = self.fix_toc(out)
+            out = self.toc_wrap(p, out)
         if not out:
             cid = self.h.char(eff_font(p._p, p, "size"), False)
             etree.SubElement(hp_p, P_("run")).set("charPrIDRef", cid)
@@ -296,6 +300,8 @@ class Builder:
                     last = cur_t[-1]; last.tail = (last.tail or "") + val
                 else:
                     cur_t.text = (cur_t.text or "") + val
+            elif kind == "br":
+                etree.SubElement(cur_t, P_("lineBreak"))
             else:
                 tb = etree.SubElement(cur_t, P_("tab"))
                 tb.set("width", "4000"); tb.set("leader", "3"); tb.set("type", "2")
@@ -312,6 +318,27 @@ class Builder:
             out = out[:idx + 1] + [(cid, "t", str(self.toc_pages[title]))]
         else:
             self.missing.append(title)
+        return out
+
+    def toc_wrap(self, p, out):
+        """제목이 한 줄을 거의 다 채워 쪽번호만 다음 줄로 밀리는 항목은 마지막 낱말 앞에서 줄을 바꾼다.
+        (글자 폭은 어림값: 한글·전각 12pt, 그 밖 6pt)"""
+        idx = max((i for i, (_, k, _) in enumerate(out) if k == "tab"), default=None)
+        if idx is None:
+            return out
+        title = "".join(v for _, k, v in out[:idx] if k == "t")
+        def est(s):
+            return sum(12 if (unicodedata.east_asian_width(c) in "WF" or c in "·→—①②③") else 6 for c in s)
+        def pt(v): return v.pt if v is not None else 0.0
+        avail = TEXT_W / 100.0 - pt(eff_pf(p, "left_indent")) - pt(eff_pf(p, "first_line_indent"))
+        w = est(title)
+        if not (avail - 30 < w <= avail + 6):
+            return out
+        for i in range(idx - 1, -1, -1):          # 마지막 공백을 줄바꿈으로
+            cid, k, v = out[i]
+            if k == "t" and " " in v:
+                a, b = v.rsplit(" ", 1)
+                return out[:i] + [(cid, "t", a), (cid, "br", None), (cid, "t", b)] + out[i + 1:]
         return out
 
     def paragraph(self, p, page_break=False, in_cell=False):

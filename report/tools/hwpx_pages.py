@@ -3,7 +3,7 @@
 사용: python hwpx_pages.py <원고.docx> <한글PDF> <출력.json>
 - 목차 항목은 원고 docx의 'toc' 스타일 문단(제목<탭>쪽)에서 읽는다.
 - 쪽번호는 PDF 각 쪽 꼬리말에 찍힌 번호(로마 숫자 또는 아라비아 숫자)를 그대로 쓴다.
-- 목차 쪽(로마 숫자 쪽 가운데 같은 높이에 제목과 쪽번호가 함께 있는 줄이 3개 이상인 쪽)은 찾는 대상에서 뺀다.
+- 목차 쪽(로마 숫자 쪽 가운데 '제목 … 쪽번호' 줄이 3개 이상인 쪽)은 찾는 대상에서 뺀다.
 """
 import json
 import re
@@ -13,6 +13,7 @@ import docx
 import fitz
 
 ROMAN = re.compile(r"^(i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii)$")
+LEADER = re.compile(r"([^\w\s])\1{3,}\s*(\d+|[ivx]+)\s*$")
 
 
 def norm(s):
@@ -51,6 +52,7 @@ def main(docx_path, pdf_path, out_path):
                 label = t.strip(); break
         nums = {round(y) for y, t in ls if y <= h * 0.85 and (t.strip().isdigit() or ROMAN.match(t.strip()))}
         toc_like = sum(1 for y, t in ls if round(y) in nums and not (t.strip().isdigit() or ROMAN.match(t.strip())))
+        toc_like += sum(1 for _, t in ls if LEADER.search(t))   # 제목·점선·쪽번호가 한 줄로 읽힌 경우
         is_roman = bool(label and ROMAN.match(label))
         pages.append((label, [norm(t) for _, t in ls], is_roman and toc_like >= 3))
 
@@ -75,6 +77,9 @@ def main(docx_path, pdf_path, out_path):
             result[title] = found
     json.dump(result, open(out_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("found=%d missing=%d" % (len(result), len(missing)))
+    roman = [t for t, v in result.items() if ROMAN.match(v)]
+    if len(roman) > 1:   # 로마 숫자 쪽에 있어야 할 것은 '과제 한눈에 보기' 하나뿐
+        print("  확인 필요(로마 숫자 쪽으로 찾음):", roman)
     for m in missing:
         print("  없음:", m)
 
