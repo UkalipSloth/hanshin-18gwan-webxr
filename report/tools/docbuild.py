@@ -89,7 +89,8 @@ class Doc:
         _set_style(st["Heading 1"], H1_PT, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT, indent=Pt(0), before=6, after=10, keep_next=True)
         _set_style(st["Heading 2"], H2_PT, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT, indent=Pt(0), before=10, after=4, keep_next=True)
         _set_style(st["Heading 3"], H3_PT, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT, indent=Pt(0), before=6, after=2, keep_next=True)
-        for name in ("Heading 1", "Heading 2", "Heading 3"):
+        _set_style(st["Heading 4"], H3_PT, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT, indent=Pt(0), before=4, after=2, keep_next=True)
+        for name in ("Heading 1", "Heading 2", "Heading 3", "Heading 4"):
             st[name].element.get_or_add_rPr()
         cap_pt = NOTE_PT if paper_style else TABLE_PT
         self.cap_tab = self._new_style("표제목", cap_pt, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, before=8, after=3, keep_next=True)
@@ -155,6 +156,9 @@ class Doc:
 
     def H3(self, text):
         return self.d.add_paragraph(text, style="Heading 3")
+
+    def H4(self, text):
+        return self.d.add_paragraph(text, style="Heading 4")
 
     def P(self, text, align=None, size=None, indent=True, bold=None, before=None, after=None, style=None):
         p = self.d.add_paragraph(style=style)
