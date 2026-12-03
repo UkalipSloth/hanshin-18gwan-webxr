@@ -6,7 +6,11 @@ param([string]$Mode, [string]$In, [string]$Out, [string]$Format = "HWPX", [strin
 $ErrorActionPreference = "Stop"
 $h = New-Object -ComObject HWPFrame.HwpObject
 try {
-    $null = $h.RegisterModule("FilePathCheckDLL", "FilePathCheckerModule")
+    # 보안모듈: HKCU\Software\HNC\HwpAutomation\Modules 에 이름=DLL 전체 경로로 등록된 것을 쓴다(파일 접근 승인 창이 뜨지 않게).
+    # 한컴 예제 DLL 이름은 FilePathCheckerModuleExample. 예전 이름(FilePathCheckerModule)도 함께 시도한다.
+    $mods = Get-ItemProperty "HKCU:\Software\HNC\HwpAutomation\Modules" -ErrorAction SilentlyContinue
+    $modName = if ($mods -and $mods.FilePathCheckerModuleExample) { "FilePathCheckerModuleExample" } else { "FilePathCheckerModule" }
+    $null = $h.RegisterModule("FilePathCheckDLL", $modName)
     if (-not $Strict) { $null = $h.SetMessageBoxMode(0x2FFF1) }  # 메시지 창이 뜨면 자동으로 확인/예를 눌러 멈추지 않게
     $fmt = if ($In.ToLower().EndsWith(".hwpx")) { "HWPX" } else { "HWP" }
     if (-not $h.Open($In, $fmt, "forceopen:true")) { throw "열기 실패: $In" }

@@ -14,7 +14,8 @@
   - 초안 3종, 단계별 메모 00~06, 그림, 시연 영상
   - 원본 자료: `report/sources/`
   - 생성 도구: `report/tools/` — docx를 직접 고치지 말고 스크립트를 고친 뒤 `build_all.ps1`로 다시 만들 것
-  - 제출본은 Word `report/최종보고서_v1.docx`/`.pdf` (앞쪽 3장은 양식과 같게, 여백은 한글 양식 기준). 내용을 고친 뒤 `build_all.ps1`로 다시 만들 것
+  - 제출본은 HWPX `report/최종보고서_v2_초안.hwpx` (12.3. 결정). 내용은 `report/tools/report_v2.py`를 고치고 `build_hwpx_v2.ps1`로 다시 만들 것 (목차 쪽번호는 한글 렌더 기준으로 자동 계산)
+  - v1 Word 제출본(`최종보고서_v1.docx`, `build_all.ps1`)은 보관용
   - 학교 제출물은 최종보고서 하나. 소논문·기획서 초안은 보관용
 - 바탕화면 `D:\Desktop\PD학기제 2026-2\`는 이전 작업 위치. 앞으로는 저장소의 `report/`가 기준이다.
 - 작업 시작 전에 `git pull`, 끝나면 커밋하고 `git push`. PC 여러 대에서 같은 저장소로 작업한다.
