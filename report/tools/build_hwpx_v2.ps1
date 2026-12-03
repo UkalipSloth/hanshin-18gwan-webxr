@@ -3,7 +3,7 @@
 #  2) hwpx_build.py: [서식 2] 양식 복사본에 원고를 옮김(1차, 목차 쪽번호는 Word 기준)
 #  3) 한글로 PDF를 그려 hwpx_pages.py로 각 목차 항목의 실제 쪽을 찾음
 #  4) 그 쪽번호로 다시 만들고(2차) 다시 그려서 쪽번호가 바뀌지 않았는지 확인
-# 결과: report/최종보고서_v2_초안.hwpx, report/최종보고서_v2_초안_한글.pdf
+# 결과: report/2026-2학기 PD학기제_최종보고서(정지원, 박주호).hwpx (제출본), 같은 이름_확인용.pdf (한글이 그린 PDF)
 param([switch]$SkipWord)
 $ErrorActionPreference = "Stop"
 $Tools = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -12,8 +12,8 @@ $Build = Join-Path $Tools "build"
 $Py = Join-Path $Tools ".venv\Scripts\python.exe"
 $Form = Join-Path $Report "sources\[HWPX] 2026-2학기 PD학기제 최종보고서(장기).hwpx"
 $Docx = Join-Path $Report "최종보고서_v2_초안.docx"
-$OutHwpx = Join-Path $Report "최종보고서_v2_초안.hwpx"
-$OutPdf = Join-Path $Report "최종보고서_v2_초안_한글.pdf"
+$OutHwpx = Join-Path $Report "2026-2학기 PD학기제_최종보고서(정지원, 박주호).hwpx"   # 제출 파일명(사용자 지정 12.3.)
+$OutPdf = Join-Path $Report "2026-2학기 PD학기제_최종보고서(정지원, 박주호)_확인용.pdf"
 $env:PYTHONIOENCODING = "utf-8"
 New-Item -ItemType Directory -Force $Build | Out-Null
 
